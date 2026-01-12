@@ -1,0 +1,220 @@
+{
+	"info": {
+		"name": "Commissions - Optilux CRM Backend API",
+		"description": "Commission endpoints: view commissions by agent, monthly/yearly reports, and analytics\n\n## Features:\n- View own commissions (AGENT)\n- View all agent commissions (ADMIN)\n- Monthly commission reports\n- Yearly commission reports\n- RBAC testing\n\n## Permissions Required:\n- **commissions.view.own**: View own commissions (AGENT, ADMIN)\n- **commissions.view.all**: View all commissions (ADMIN)\n- **commissions.create**: Create commissions (ADMIN)\n- **commissions.view**: General view permission (AGENT, ADMIN)",
+		"_postman_id": "optilux-crm-commissions",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Commission Reports",
+			"item": [
+				{
+					"name": "Get Monthly Commission (Agent)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/monthly?month=11&year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "monthly"],
+							"query": [
+								{
+									"key": "month",
+									"value": "11",
+									"description": "Month (1-12)"
+								},
+								{
+									"key": "year",
+									"value": "2025",
+									"description": "Year (e.g., 2025)"
+								}
+							]
+						},
+						"description": "Get monthly commission for authenticated agent.\n\n**Required Permission:** `commissions.view.own`\n\n**Query Parameters:**\n- `month` (required): Month number (1-12)\n- `year` (required): Year (e.g., 2025)\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Monthly commission retrieved successfully\",\n  \"data\": {\n    \"agentId\": 3,\n    \"month\": 11,\n    \"year\": 2025,\n    \"period\": {\n      \"startDate\": \"2025-11-01T00:00:00.000Z\",\n      \"endDate\": \"2025-11-30T23:59:59.999Z\",\n      \"monthName\": \"November\"\n    },\n    \"summary\": {\n      \"totalCommission\": 1250.50,\n      \"totalOrders\": 8500.00,\n      \"numberOfOrders\": 25,\n      \"averageCommissionPerOrder\": 50.02,\n      \"averageOrderAmount\": 340.00\n    },\n    \"orders\": [...]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Monthly Commission (Admin - Specific Agent)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/agent/:agentId/monthly?month=11&year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "agent", ":agentId", "monthly"],
+							"query": [
+								{
+									"key": "month",
+									"value": "11"
+								},
+								{
+									"key": "year",
+									"value": "2025"
+								}
+							],
+							"variable": [
+								{
+									"key": "agentId",
+									"value": "{{agent_id}}",
+									"description": "Agent ID"
+								}
+							]
+						},
+						"description": "Get monthly commission for a specific agent. **Admin only**\n\n**Required Permission:** `commissions.view.all`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Yearly Commission (Agent)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/yearly?year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "yearly"],
+							"query": [
+								{
+									"key": "year",
+									"value": "2025",
+									"description": "Year (e.g., 2025)"
+								}
+							]
+						},
+						"description": "Get yearly commission breakdown for authenticated agent.\n\n**Required Permission:** `commissions.view.own`\n\n**Response includes:**\n- Total commission for the year\n- Month-by-month breakdown\n- Number of orders per month\n- Average commission per month"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Yearly Commission (Admin - Specific Agent)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/agent/:agentId/yearly?year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "agent", ":agentId", "yearly"],
+							"query": [
+								{
+									"key": "year",
+									"value": "2025"
+								}
+							],
+							"variable": [
+								{
+									"key": "agentId",
+									"value": "{{agent_id}}"
+								}
+							]
+						},
+						"description": "Get yearly commission for a specific agent. **Admin only**\n\n**Required Permission:** `commissions.view.all`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Agents Commission Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/summary?year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "summary"],
+							"query": [
+								{
+									"key": "year",
+									"value": "2025",
+									"description": "Filter by year (optional)"
+								}
+							]
+						},
+						"description": "Get commission summary for all agents. **Admin only**\n\n**Required Permission:** `commissions.view.all`\n\n**Returns:**\n- List of all agents with commission totals\n- Ranked by total commission\n- Includes orders count and average commission"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Cases",
+			"item": [
+				{
+					"name": "Invalid Month",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/monthly?month=13&year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "monthly"],
+							"query": [
+								{
+									"key": "month",
+									"value": "13"
+								},
+								{
+									"key": "year",
+									"value": "2025"
+								}
+							]
+						},
+						"description": "Test error handling for invalid month (must be 1-12)"
+					},
+					"response": []
+				},
+				{
+					"name": "Missing Parameters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/monthly",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "monthly"]
+						},
+						"description": "Test error handling when required parameters are missing"
+					},
+					"response": []
+				},
+				{
+					"name": "Unauthorized Access",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/monthly?month=11&year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "monthly"],
+							"query": [
+								{
+									"key": "month",
+									"value": "11"
+								},
+								{
+									"key": "year",
+									"value": "2025"
+								}
+							]
+						},
+						"description": "Test 401 error when not authenticated"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

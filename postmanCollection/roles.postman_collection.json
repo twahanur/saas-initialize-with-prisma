@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Roles - Optilux CRM Backend API",
+    "description": "Role management and assignment endpoints (RBAC)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "optilux-crm-roles",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api/v1", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "role_id", "value": "", "type": "string" },
+    { "key": "user_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "url": { "raw": "{{base_url}}/roles", "host": ["{{base_url}}"], "path": ["roles"] }
+          },
+          "description": "List all roles (requires admin)"
+        },
+        {
+          "name": "Create Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AGENT\",\n  \"description\": \"Agent role with limited permissions\",\n  \"permissions\": [\"customer.read\", \"customer.create\"]\n}"
+            },
+            "url": { "raw": "{{base_url}}/roles", "host": ["{{base_url}}"], "path": ["roles"] }
+          },
+          "description": "Create a new role with permissions (requires admin)"
+        },
+        {
+          "name": "Assign Role to User",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{user_id}}\"\n}" },
+            "url": { "raw": "{{base_url}}/roles/{{role_id}}/assign", "host": ["{{base_url}}"], "path": ["roles", "{{role_id}}", "assign"] }
+          },
+          "description": "Assign an existing role to a user (requires admin)"
+        }
+      ]
+    }
+  ]
+}

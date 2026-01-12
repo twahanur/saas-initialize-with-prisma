@@ -1,0 +1,49 @@
+model Role {
+  id             Int              @id @default(autoincrement())
+  organizationId Int?             // NULL = system role (shared), NOT NULL = org-specific role
+  name           String           
+  description    String?
+  isSystemRole   Boolean          @default(false)  // System roles can't be modified/deleted
+  created_at     DateTime         @default(now())
+  updated_at     DateTime         @updatedAt
+  
+  // Organization relation (optional for system roles)
+  organization   Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  permissions    RolePermission[]
+  users          UserRole[]
+
+  @@unique([organizationId, name])  // Role name unique per org (or globally for system roles)
+  @@index([organizationId])
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  key         String           @unique
+  name        String?
+  description String?
+  created_at  DateTime         @default(now())
+  updated_at  DateTime         @updatedAt
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  id           Int        @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+  created_at   DateTime   @default(now())
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id])
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  roleId Int
+  role   Role @relation(fields: [roleId], references: [id])
+  user   User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, roleId])
+}

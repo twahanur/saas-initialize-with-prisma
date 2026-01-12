@@ -1,0 +1,622 @@
+{
+  "info": {
+    "name": "Pathao Courier Management API",
+    "description": "Complete API collection for Pathao Courier Integration System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Courier Management",
+      "item": [
+        {
+          "name": "Create Pathao Courier (Manual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"storeId\": 123,\n  \"recipientName\": \"John Doe\",\n  \"recipientPhone\": \"01712345678\",\n  \"recipientAddress\": \"House 123, Road 4, Sector 10, Uttara, Dhaka-1230\",\n  \"deliveryType\": 48,\n  \"itemType\": 2,\n  \"itemQuantity\": 1,\n  \"itemWeight\": 0.5,\n  \"itemDescription\": \"Cloth item\",\n  \"amountToCollect\": 1500,\n  \"specialInstruction\": \"Handle with care\",\n  \"merchantOrderId\": \"ORDER-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Create Pathao courier with manual input data"
+          }
+        },
+        {
+          "name": "Create Pathao Courier from Order (Auto-fetch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"storeId\": 123,\n  \"deliveryType\": 48,\n  \"itemWeight\": 0.5,\n  \"specialInstruction\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao/from-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "from-order"]
+            },
+            "description": "Create Pathao courier by auto-fetching customer details from order"
+          }
+        },
+        {
+          "name": "Get All Pathao Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?page=1&limit=10&sort=desc&sortBy=createdAt",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "desc"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                }
+              ]
+            },
+            "description": "Get all Pathao couriers with pagination"
+          }
+        },
+        {
+          "name": "Get Pathao Couriers by Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?status=PENDING&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get Pathao couriers filtered by status"
+          }
+        },
+        {
+          "name": "Search Pathao Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?search=john&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "john"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Search Pathao couriers by recipient name, phone, consignment ID, or merchant order ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pathao API Integration",
+      "item": [
+        {
+          "name": "Get Order Info by Consignment ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao/order/12345/info",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "order", "12345", "info"]
+            },
+            "description": "Get order information from Pathao API using consignment ID"
+          }
+        },
+        {
+          "name": "Calculate Delivery Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storeId\": 123,\n  \"itemType\": 2,\n  \"deliveryType\": 48,\n  \"itemWeight\": 0.5,\n  \"recipientCity\": 1,\n  \"recipientZone\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao/calculate-price",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "calculate-price"]
+            },
+            "description": "Calculate delivery price using Pathao API"
+          }
+        },
+        {
+          "name": "Get Cities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "cities"]
+            },
+            "description": "Get list of cities from Pathao API"
+          }
+        },
+        {
+          "name": "Get Stores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao/stores",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "stores"]
+            },
+            "description": "Get list of stores from Pathao API"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Test Cases",
+      "item": [
+        {
+          "name": "Create Courier - Invalid Order ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 99999,\n  \"storeId\": 123,\n  \"recipientName\": \"Test User\",\n  \"recipientPhone\": \"01712345678\",\n  \"recipientAddress\": \"Test Address\",\n  \"amountToCollect\": 1000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Test case: Try to create courier with non-existent order ID (should fail)"
+          }
+        },
+        {
+          "name": "Create Courier - Duplicate Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"storeId\": 123,\n  \"recipientName\": \"Test User\",\n  \"recipientPhone\": \"01712345678\",\n  \"recipientAddress\": \"Test Address\",\n  \"amountToCollect\": 1000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Test case: Try to create courier for order that already has Pathao courier (should fail)"
+          }
+        },
+        {
+          "name": "Auto-fetch - Order without Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 2,\n  \"storeId\": 123\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao/from-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "from-order"]
+            },
+            "description": "Test case: Try to auto-fetch from order where customer has no address (should fail)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests",
+      "item": [
+        {
+          "name": "Create Courier - Missing Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"storeId\": 123\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Test validation: Missing required fields (should return validation errors)"
+          }
+        },
+        {
+          "name": "Create Courier - Invalid Phone Number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"storeId\": 123,\n  \"recipientName\": \"Test User\",\n  \"recipientPhone\": \"123\",\n  \"recipientAddress\": \"Test Address\",\n  \"amountToCollect\": 1000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Test validation: Invalid phone number format (should return validation error)"
+          }
+        },
+        {
+          "name": "Calculate Price - Invalid Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storeId\": \"invalid\",\n  \"itemWeight\": -1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao/calculate-price",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao", "calculate-price"]
+            },
+            "description": "Test validation: Invalid data types and values (should return validation errors)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Status Examples",
+      "item": [
+        {
+          "name": "Get Pending Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "description": "Get couriers with PENDING status"
+          }
+        },
+        {
+          "name": "Get Pickup Request Sent Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?status=PICKUP_REQUEST_SENT",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PICKUP_REQUEST_SENT"
+                }
+              ]
+            },
+            "description": "Get couriers with PICKUP_REQUEST_SENT status"
+          }
+        },
+        {
+          "name": "Get Delivered Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?status=DELIVERED",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DELIVERED"
+                }
+              ]
+            },
+            "description": "Get couriers with DELIVERED status"
+          }
+        },
+        {
+          "name": "Get Cancelled Couriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pathao?status=CANCELLED",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CANCELLED"
+                }
+              ]
+            },
+            "description": "Get couriers with CANCELLED status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delivery Types & Item Types",
+      "item": [
+        {
+          "name": "Create Courier - Normal Delivery (48h)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 3,\n  \"storeId\": 123,\n  \"recipientName\": \"Jane Smith\",\n  \"recipientPhone\": \"01798765432\",\n  \"recipientAddress\": \"Flat 5B, Building 10, Dhanmondi, Dhaka-1205\",\n  \"deliveryType\": 48,\n  \"itemType\": 2,\n  \"itemWeight\": 1.0,\n  \"amountToCollect\": 2500,\n  \"itemDescription\": \"Electronics item\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Create courier with Normal Delivery (48 hours) and Parcel item type"
+          }
+        },
+        {
+          "name": "Create Courier - On Demand Delivery (12h)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 4,\n  \"storeId\": 123,\n  \"recipientName\": \"Mike Johnson\",\n  \"recipientPhone\": \"01687654321\",\n  \"recipientAddress\": \"House 25, Road 12, Gulshan-2, Dhaka-1212\",\n  \"deliveryType\": 12,\n  \"itemType\": 1,\n  \"itemWeight\": 0.2,\n  \"amountToCollect\": 500,\n  \"itemDescription\": \"Important documents\",\n  \"specialInstruction\": \"Urgent delivery required\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["pathao"]
+            },
+            "description": "Create courier with On Demand Delivery (12 hours) and Document item type"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set timestamp for unique merchant order IDs",
+          "pm.globals.set('timestamp', Date.now());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Basic response validation",
+          "pm.test('Status code is successful', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+          "});",
+          "",
+          "pm.test('Response has success field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.have.property('success');",
+          "});",
+          "",
+          "pm.test('Response has message field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.have.property('message');",
+          "});"
+        ]
+      }
+    }
+  ]
+}

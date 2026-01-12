@@ -1,0 +1,108 @@
+// Organization (Tenant) Model for Multi-Tenant SaaS
+
+model Organization {
+  id                Int                @id @default(autoincrement())
+  name              String             // Company/Organization name
+  slug              String             @unique // Subdomain identifier (e.g., "acme" for acme.yourcrm.com)
+  email             String             @unique // Primary contact email
+  phone             String?
+  logo_url          String?
+  logo_public_id    String?
+  website           String?
+  
+  // Subscription & Billing
+  plan              SubscriptionPlan   @default(FREE)
+  planExpiresAt     DateTime?
+  stripeCustomerId  String?            @unique
+  stripeSubscriptionId String?
+
+  // Usage Limits (based on plan)
+  maxUsers          Int                @default(5)
+  maxCustomers      Int                @default(1000)
+  maxProducts       Int                @default(100)
+  maxOrdersPerMonth Int                @default(500)
+
+  // Settings
+  timezone          String             @default("Asia/Dhaka")
+  currency          String             @default("BDT")
+  dateFormat        String             @default("DD/MM/YYYY")
+  
+  // Security
+  apiKey            String             @unique @default(uuid()) // For API access
+  apiKeyHash        String?            // Hashed version for verification
+  allowedDomains    String[]           @default([]) // CORS whitelist
+  ipWhitelist       String[]           @default([]) // IP whitelist for extra security
+  
+  // Status
+  isActive          Boolean            @default(true)
+  isSuspended       Boolean            @default(false)
+  suspendedAt       DateTime?
+  suspendedReason   String?
+  
+  // Timestamps
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  trialEndsAt       DateTime?
+
+  // Relations - All tenant data
+  users                    User[]
+  customers                Customer[]
+  products                 Product[]
+  categories               Category[]
+  subCategories            SubCategory[]
+  packages                 Package[]
+  orders                   Order[]
+  roles                    Role[]
+  leaderBatches            LeaderBatch[]
+  teamMembers              TeamMember[]
+  leaderGroups             LeaderGroup[]
+  groupCustomerAssignments GroupCustomerAssignment[]
+  leaderCustomerAssignments LeaderCustomerAssignment[]
+  agentCustomerAssignments AgentCustomerAssignment[]
+  contactLogs              ContactLog[]
+  teamTargets              TeamTarget[]
+  attendances              Attendance[]       @relation("OrganizationAttendances")
+  attendanceBreaks         AttendanceBreak[]  @relation("OrganizationAttendanceBreaks")
+  notifications            Notification[]
+  pushSubscriptions        PushSubscription[]
+  complains                Complain[]
+  couriers                 Courier[]          @relation("OrganizationCouriers")
+  courierReturns           CourierReturn[]    @relation("OrganizationCourierReturns")
+  addresses                Address[]
+  auditLogs                AuditLog[]
+  customerReminders        CustomerReminder[]
+  invitations              OrganizationInvitation[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([plan])
+  @@map("organizations")
+}
+
+// Invitation for new users to join an organization
+model OrganizationInvitation {
+  id              Int                @id @default(autoincrement())
+  organizationId  Int
+  email           String
+  roleId          Int?               // Optional: pre-assign role
+  token           String             @unique @default(uuid())
+  expiresAt       DateTime
+  invitedBy       Int
+  acceptedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([token])
+  @@index([email])
+  @@map("organization_invitations")
+}
+
+// Subscription Plans
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}

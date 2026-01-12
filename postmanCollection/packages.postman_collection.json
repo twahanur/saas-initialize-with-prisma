@@ -1,0 +1,694 @@
+{
+	"info": {
+		"_postman_id": "package-collection-001",
+		"name": "OptiluxCRM - Product Packages",
+		"description": "Complete Postman collection for Product Package Management and Package Orders\n\n## Features:\n- Package CRUD operations (Create, Read, Update, Delete)\n- Package stock checking\n- Package orders (automatic multi-product stock deduction)\n- Filtering and search\n- RBAC testing\n\n## Package System:\n- Bundle multiple products together\n- Automatic price calculation\n- Discount pricing with savings tracking\n- Stock validation for all products in package\n- Prevents duplicate products in same package\n\n## Permissions Required:\n- **packages.create**: Create packages (ADMIN)\n- **packages.update**: Update packages (ADMIN)\n- **packages.delete**: Delete packages (ADMIN)\n- **packages.view**: View packages (PUBLIC)\n- **orders.create**: Create orders (AGENT, ADMIN)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "package_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "product_id_1",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "product_id_2",
+			"value": "2",
+			"type": "string"
+		},
+		{
+			"key": "customer_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup & Authentication",
+			"item": [
+				{
+					"name": "Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set('access_token', jsonData.data.token);",
+									"        console.log('✅ Admin token saved');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"Password@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login as admin to access package management endpoints.\n\n**Required for:**\n- Creating packages\n- Updating packages\n- Deleting packages"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication setup for package management."
+		},
+		{
+			"name": "Package Management",
+			"item": [
+				{
+					"name": "Create Package",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.id) {",
+									"        pm.collectionVariables.set('package_id', jsonData.data.id);",
+									"        console.log('✅ Package ID saved:', jsonData.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Starter Electronics Bundle\",\n  \"description\": \"Perfect starter package with essential electronics\",\n  \"sku\": \"PKG-ELEC-001\",\n  \"discountPrice\": 850,\n  \"is_featured\": true,\n  \"tags\": [\"electronics\", \"starter\", \"bundle\"],\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 3,\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Create a new product package.\n\n**Permission Required:** `packages.create` (ADMIN only)\n\n**Request Body:**\n- `name` (required): Package name\n- `description` (optional): Package description\n- `sku` (required): Unique SKU (uppercase, numbers, hyphens)\n- `discountPrice` (optional): Package discount price\n- `is_featured` (optional, default: false): Featured flag\n- `is_active` (optional, default: true): Active flag\n- `tags` (optional): Array of tags\n- `items` (required): Array of products (min 2, max 20)\n  - `productId`: Product ID\n  - `quantity`: Quantity of product in package\n\n**Automatic Calculations:**\n- `totalPrice` = sum of (product.price × quantity) for all items\n- `savingsAmount` = totalPrice - discountPrice\n- `savingsPercent` = (savingsAmount / totalPrice) × 100\n\n**Validations:**\n- All products must exist and be active\n- No duplicate products in same package\n- SKU must be unique\n- Discount price must be less than total price\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Package created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Starter Electronics Bundle\",\n    \"sku\": \"PKG-ELEC-001\",\n    \"totalPrice\": \"1000.00\",\n    \"discountPrice\": \"850.00\",\n    \"savingsAmount\": \"150.00\",\n    \"savingsPercent\": \"15.00\",\n    \"items\": [\n      {\n        \"productId\": 1,\n        \"quantity\": 2,\n        \"product\": {\n          \"id\": 1,\n          \"name\": \"Product 1\",\n          \"price\": \"200.00\"\n        }\n      }\n    ]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Packages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages?page=1&limit=10&sort=desc&sortBy=created_at",
+							"host": ["{{base_url}}"],
+							"path": ["packages"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (1-100, default: 10)"
+								},
+								{
+									"key": "sort",
+									"value": "desc",
+									"description": "Sort order: asc or desc (default: desc)"
+								},
+								{
+									"key": "sortBy",
+									"value": "created_at",
+									"description": "Sort by: created_at, name, totalPrice, discountPrice"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Search in name, description, SKU",
+									"disabled": true
+								},
+								{
+									"key": "is_active",
+									"value": "true",
+									"description": "Filter by active status",
+									"disabled": true
+								},
+								{
+									"key": "is_featured",
+									"value": "true",
+									"description": "Filter by featured status",
+									"disabled": true
+								},
+								{
+									"key": "minPrice",
+									"value": "100",
+									"description": "Minimum discount price",
+									"disabled": true
+								},
+								{
+									"key": "maxPrice",
+									"value": "1000",
+									"description": "Maximum discount price",
+									"disabled": true
+								},
+								{
+									"key": "tags",
+									"value": "electronics,bundle",
+									"description": "Comma-separated tags",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all packages with optional filters.\n\n**Access:** Public (no authentication required)\n\n**Query Parameters:**\n- `page`: Page number\n- `limit`: Items per page (1-100)\n- `search`: Search term (searches name, description, SKU)\n- `is_active`: Filter by active status (true/false)\n- `is_featured`: Filter by featured status (true/false)\n- `minPrice`: Minimum discount price\n- `maxPrice`: Maximum discount price\n- `tags`: Comma-separated tags to filter by\n- `sort`: Sort order (asc/desc)\n- `sortBy`: Field to sort by\n\n**Response includes:**\n- Package details with all items\n- Product details for each item\n- Orders count for each package\n- Pagination info"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Featured Packages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages?is_featured=true&is_active=true&limit=5",
+							"host": ["{{base_url}}"],
+							"path": ["packages"],
+							"query": [
+								{
+									"key": "is_featured",
+									"value": "true"
+								},
+								{
+									"key": "is_active",
+									"value": "true"
+								},
+								{
+									"key": "limit",
+									"value": "5"
+								}
+							]
+						},
+						"description": "Get featured packages only.\n\nUseful for:\n- Homepage displays\n- Promotional banners\n- Recommended packages"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Packages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages?search=electronics",
+							"host": ["{{base_url}}"],
+							"path": ["packages"],
+							"query": [
+								{
+									"key": "search",
+									"value": "electronics"
+								}
+							]
+						},
+						"description": "Search packages by name, description, or SKU.\n\nSearch is case-insensitive and searches across:\n- Package name\n- Package description\n- Package SKU"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Price Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages?minPrice=500&maxPrice=1500",
+							"host": ["{{base_url}}"],
+							"path": ["packages"],
+							"query": [
+								{
+									"key": "minPrice",
+									"value": "500"
+								},
+								{
+									"key": "maxPrice",
+									"value": "1500"
+								}
+							]
+						},
+						"description": "Filter packages by discount price range.\n\nUseful for:\n- Budget-based filtering\n- Price comparison\n- Customer affordability"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Tags",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages?tags=electronics,bundle",
+							"host": ["{{base_url}}"],
+							"path": ["packages"],
+							"query": [
+								{
+									"key": "tags",
+									"value": "electronics,bundle"
+								}
+							]
+						},
+						"description": "Filter packages by tags (matches packages with ANY of the specified tags).\n\nProvide comma-separated tags."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Package by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}"]
+						},
+						"description": "Get detailed information about a specific package.\n\n**Access:** Public\n\n**Response includes:**\n- Complete package details\n- All products in the package with full details\n- Stock information for each product\n- Total orders count"
+					},
+					"response": []
+				},
+				{
+					"name": "Check Package Stock",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}/check-stock?quantity=2",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}", "check-stock"],
+							"query": [
+								{
+									"key": "quantity",
+									"value": "2",
+									"description": "Quantity of packages to check (default: 1)"
+								}
+							]
+						},
+						"description": "Check if package has sufficient stock for all items.\n\n**Access:** Public\n\n**Query Parameters:**\n- `quantity`: Number of packages to check (default: 1)\n\n**Validates:**\n- Package is active\n- Each product has sufficient stock (product.quantity × package.quantity)\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"hasStock\": true,\n    \"insufficientStock\": []\n  }\n}\n```\n\nOr if insufficient:\n```json\n{\n  \"success\": false,\n  \"message\": \"Insufficient stock...\",\n  \"data\": [\n    {\n      \"productName\": \"Product 1\",\n      \"required\": 4,\n      \"available\": 2\n    }\n  ]\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Package",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Starter Bundle\",\n  \"description\": \"Updated description with better details\",\n  \"discountPrice\": 800,\n  \"is_featured\": true,\n  \"tags\": [\"electronics\", \"updated\", \"special\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}"]
+						},
+						"description": "Update an existing package.\n\n**Permission Required:** `packages.update` (ADMIN only)\n\n**All fields are optional:**\n- `name`: Update package name\n- `description`: Update description\n- `sku`: Update SKU (must be unique)\n- `discountPrice`: Update discount price\n- `is_active`: Activate/deactivate\n- `is_featured`: Set featured status\n- `tags`: Update tags\n- `items`: Update products in package\n\n**When updating items:**\n- All existing items are replaced\n- Same validation as create (min 2, max 20, no duplicates)\n- Total price is recalculated\n- Savings are recalculated"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Package Items",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 3\n    },\n    {\n      \"productId\": 4,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 5,\n      \"quantity\": 2\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}"]
+						},
+						"description": "Update the products in a package.\n\n**Permission Required:** `packages.update` (ADMIN only)\n\n**Note:** \n- This replaces ALL existing items\n- Total price is automatically recalculated\n- Savings are recalculated based on new total"
+					},
+					"response": []
+				},
+				{
+					"name": "Deactivate Package",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"is_active\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}"]
+						},
+						"description": "Deactivate a package (soft delete).\n\n**Permission Required:** `packages.update` (ADMIN only)\n\n**Recommended over DELETE:**\n- Preserves package data\n- Maintains order history\n- Can be reactivated later\n- Safer for packages with existing orders"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Package",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/packages/{{package_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["packages", "{{package_id}}"]
+						},
+						"description": "Permanently delete a package.\n\n**Permission Required:** `packages.delete` (ADMIN only)\n\n**Important:**\n- Cannot delete packages with existing orders\n- Permanently removes package and all items\n- Consider deactivating instead\n\n**Error Response if has orders:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Cannot delete package with existing orders. Consider deactivating instead.\"\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Complete package CRUD operations."
+		},
+		{
+			"name": "Package Orders",
+			"item": [
+				{
+					"name": "Create Package Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    console.log('✅ Package order created successfully');",
+									"    console.log('Order ID:', jsonData.data.id);",
+									"    console.log('Total Amount:', jsonData.data.totalAmount);",
+									"    console.log('Commission:', jsonData.data.commission);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"packageId\": {{package_id}},\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a order using a product package.\n\n**Permission Required:** `orders.create` (AGENT, ADMIN)\n\n**Request Body:**\n- `customerId` (required): Customer ID\n- `packageId` (required): Package ID\n- `quantity` (optional, default: 1): Number of packages\n\n**Note:** Cannot specify both `productId` and `packageId`\n\n**Automatic Processing:**\n1. Validates package exists and is active\n2. Checks stock for ALL products in package\n3. Calculates total amount (uses discountPrice if available)\n4. Calculates agent commission\n5. Creates order record\n6. Deducts stock for ALL products in package\n\n**Stock Deduction:**\n- For each product in package:\n  - stock -= (item.quantity × order.quantity)\n- Example: Package has 2× Product A, 1× Product B\n  - Selling 3 packages deducts:\n    - Product A: 6 units (2 × 3)\n    - Product B: 3 units (1 × 3)\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": 10,\n    \"agentId\": 1,\n    \"customerId\": 1,\n    \"packageId\": 1,\n    \"quantity\": 2,\n    \"totalAmount\": \"1700.00\",\n    \"commission\": \"85.00\",\n    \"package\": {\n      \"id\": 1,\n      \"name\": \"Starter Bundle\",\n      \"discountPrice\": \"850.00\",\n      \"items\": [\n        {\n          \"product\": {\n            \"id\": 1,\n            \"name\": \"Product 1\"\n          }\n        }\n      ]\n    }\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package Order (Multiple)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 2,\n  \"packageId\": {{package_id}},\n  \"quantity\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a order for multiple packages.\n\n**Example:** Selling 3 packages\n- Each package contains 4 products\n- Total stock deduction: 12 products\n\n**Stock Validation:**\n- System checks if ALL products have sufficient stock\n- If any product lacks stock, entire order is rejected\n- No partial orders"
+					},
+					"response": []
+				}
+			],
+			"description": "Package orders with automatic multi-product stock management."
+		},
+		{
+			"name": "Error Cases & Validation",
+			"item": [
+				{
+					"name": "Create Package - Missing Items",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Invalid Package\",\n  \"sku\": \"PKG-INVALID-001\",\n  \"items\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test validation: Package must have at least 2 products.\n\n**Expected:** 400 Bad Request"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package - Too Many Items",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Too Large Package\",\n  \"sku\": \"PKG-LARGE-001\",\n  \"items\": [\n    {\"productId\": 1, \"quantity\": 1},\n    {\"productId\": 2, \"quantity\": 1},\n    {\"productId\": 3, \"quantity\": 1},\n    {\"productId\": 4, \"quantity\": 1},\n    {\"productId\": 5, \"quantity\": 1},\n    {\"productId\": 6, \"quantity\": 1},\n    {\"productId\": 7, \"quantity\": 1},\n    {\"productId\": 8, \"quantity\": 1},\n    {\"productId\": 9, \"quantity\": 1},\n    {\"productId\": 10, \"quantity\": 1},\n    {\"productId\": 11, \"quantity\": 1},\n    {\"productId\": 12, \"quantity\": 1},\n    {\"productId\": 13, \"quantity\": 1},\n    {\"productId\": 14, \"quantity\": 1},\n    {\"productId\": 15, \"quantity\": 1},\n    {\"productId\": 16, \"quantity\": 1},\n    {\"productId\": 17, \"quantity\": 1},\n    {\"productId\": 18, \"quantity\": 1},\n    {\"productId\": 19, \"quantity\": 1},\n    {\"productId\": 20, \"quantity\": 1},\n    {\"productId\": 21, \"quantity\": 1}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test validation: Package cannot have more than 20 products.\n\n**Expected:** 400 Bad Request"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package - Duplicate Products",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Duplicate Items Package\",\n  \"sku\": \"PKG-DUP-001\",\n  \"items\": [\n    {\"productId\": 1, \"quantity\": 2},\n    {\"productId\": 1, \"quantity\": 1},\n    {\"productId\": 2, \"quantity\": 1}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test validation: Cannot have duplicate products in same package.\n\n**Expected:** 400 Bad Request\n\n**Note:** Same product appears twice (productId: 1)"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package - Invalid SKU",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Invalid SKU Package\",\n  \"sku\": \"pkg-invalid-001\",\n  \"items\": [\n    {\"productId\": 1, \"quantity\": 1},\n    {\"productId\": 2, \"quantity\": 1}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test validation: SKU must be uppercase with only letters, numbers, and hyphens.\n\n**Expected:** 400 Bad Request\n\n**Invalid:** `pkg-invalid-001` (lowercase)\n**Valid:** `PKG-INVALID-001`"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package Order - Insufficient Stock",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"packageId\": {{package_id}},\n  \"quantity\": 9999\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test insufficient stock for package order.\n\n**Expected:** 400 Bad Request\n\n**Response includes:**\n- Which products lack stock\n- Required quantity\n- Available quantity"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Both Product and Package",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"packageId\": 1,\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test validation: Cannot specify both productId and packageId.\n\n**Expected:** 400 Bad Request"
+					},
+					"response": []
+				}
+			],
+			"description": "Error cases and validation testing for packages."
+		},
+		{
+			"name": "RBAC Testing",
+			"item": [
+				{
+					"name": "No Auth - Create Package",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Package\",\n  \"sku\": \"PKG-TEST-001\",\n  \"items\": [{\"productId\": 1, \"quantity\": 1}, {\"productId\": 2, \"quantity\": 1}]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test authentication requirement.\n\n**Expected:** 401 Unauthorized"
+					},
+					"response": []
+				},
+				{
+					"name": "Agent - Create Package",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Package\",\n  \"sku\": \"PKG-TEST-002\",\n  \"items\": [{\"productId\": 1, \"quantity\": 1}, {\"productId\": 2, \"quantity\": 1}]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/packages",
+							"host": ["{{base_url}}"],
+							"path": ["packages"]
+						},
+						"description": "Test permission requirement: Agents cannot create packages.\n\n**To Test:**\n1. Login as Agent (not admin)\n2. Try to create package\n\n**Expected:** 403 Forbidden\n\n**Required Permission:** `packages.create` (ADMIN only)"
+					},
+					"response": []
+				}
+			],
+			"description": "RBAC and permission testing for packages."
+		}
+	]
+}

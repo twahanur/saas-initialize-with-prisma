@@ -1,0 +1,235 @@
+import { PrismaClient } from "@prisma/client";
+import { faker } from "@faker-js/faker";
+
+const prisma = new PrismaClient();
+
+async function seedAttendances() {
+  console.log("🕐 Starting Attendances Seeding...");
+
+  try {
+    // Get all active users
+    const users = await prisma.user.findMany({
+      where: { is_active: true },
+      select: { id: true },
+    });
+
+    if (users.length === 0) {
+      console.log("⚠️  No users found for attendance seeding");
+      return;
+    }
+
+    console.log(`Creating attendance records for ${users.length} users...`);
+
+    const attendanceRecords = [];
+    const today = new Date();
+
+    // Create attendance for last 30 days
+    for (let day = 30; day >= 0; day--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - day);
+
+      // Skip weekends for most users
+      const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+
+      for (const user of users) {
+        // 90% attendance rate on weekdays, 10% on weekends
+        const shouldAttend = isWeekend
+          ? Math.random() < 0.1
+          : Math.random() < 0.9;
+
+        if (!shouldAttend) continue;
+
+        const clockIn = new Date(date);
+        clockIn.setHours(
+          faker.number.int({ min: 8, max: 10 }),
+          faker.number.int({ min: 0, max: 59 }),
+          faker.number.int({ min: 0, max: 59 }),
+        );
+
+        const clockOut = new Date(clockIn);
+        clockOut.setHours(
+          clockIn.getHours() + faker.number.int({ min: 7, max: 9 }),
+          faker.number.int({ min: 0, max: 59 }),
+          faker.number.int({ min: 0, max: 59 }),
+        );
+
+        // Calculate working hours
+        const workingHours =
+          (clockOut.getTime() - clockIn.getTime()) / (1000 * 60 * 60);
+
+        // Determine if late (after 9 AM)
+        const isLate = clockIn.getHours() >= 9;
+        const lateMinutes = isLate
+          ? (clockIn.getHours() - 9) * 60 + clockIn.getMinutes()
+          : 0;
+
+        // Create attendance record
+        await prisma.attendance.create({
+          data: {
+            agentId: user.id,
+            date,
+            checkInTime: clockIn,
+            checkOutTime: clockOut,
+            status: isLate ? "LATE" : "PRESENT",
+            isAttend: true,
+            lateMinutes,
+          },
+        });
+
+        // Create breaks (if checked out)
+        if (clockOut && Math.random() < 0.6) {
+          const breakStart = new Date(clockIn);
+          breakStart.setHours(
+            clockIn.getHours() + 4 + faker.number.int({ min: 0, max: 2 }),
+          );
+
+          const breakEnd = new Date(breakStart);
+          breakEnd.setMinutes(
+            breakStart.getMinutes() + faker.number.int({ min: 30, max: 50 }),
+          );
+
+          const breakDuration = Math.round(
+            (breakEnd.getTime() - breakStart.getTime()) / (1000 * 60),
+          );
+
+          // Create break record if table exists
+          try {
+            await prisma.attendanceBreak.create({
+              data: {
+                attendanceId: user.id,
+                startTime: breakStart,
+                endTime: breakEnd,
+                duration: breakDuration,
+              },
+            });
+          } catch (e) {
+            // Skip if table doesn't exist
+          }
+        }
+      }
+    }
+
+    // Create some absent records
+    console.log("Creating absent records...");
+    const absentCount = Math.floor(users.length * 0.1); // 10% absent records
+
+    for (let i = 0; i < absentCount; i++) {
+      const randomUser = users[Math.floor(Math.random() * users.length)];
+      const randomDate = new Date(today);
+      randomDate.setDate(
+        randomDate.getDate() - faker.number.int({ min: 1, max: 30 }),
+      );
+
+      // Check if attendance already exists for this user and date
+      const existingAttendance = await prisma.attendance.findFirst({
+        where: {
+          id: randomUser.id,
+          date: randomDate,
+        },
+      });
+
+      if (!existingAttendance) {
+        await prisma.attendance.create({
+          data: {
+            id: randomUser.id,
+            organizationId: randomUser.organizationId!,
+            date: randomDate,
+            isAttend: false,
+            status: "ABSENT",
+            notes: faker.helpers.arrayElement([
+              "Sick leave",
+              "Personal emergency",
+              "Family event",
+              "Medical appointment",
+            ]),
+          },
+        });
+      }
+    }
+
+    // Create some half-day records
+    console.log("Creating half-day records...");
+    const halfDayCount = Math.floor(users.length * 0.05); // 5% half-day records
+
+    for (let i = 0; i < halfDayCount; i++) {
+      const randomUser = users[Math.floor(Math.random() * users.length)];
+      const randomDate = new Date(today);
+      randomDate.setDate(
+        randomDate.getDate() - faker.number.int({ min: 1, max: 30 }),
+      );
+
+      const existingAttendance = await prisma.attendance.findFirst({
+        where: {
+          id: randomUser.id,
+          date: randomDate,
+        },
+      });
+
+      if (!existingAttendance) {
+        const clockIn = new Date(randomDate);
+        clockIn.setHours(9, 0, 0, 0);
+
+        const clockOut = new Date(clockIn);
+        clockOut.setHours(13, 0, 0, 0); // Half day - 4 hours
+
+        await prisma.attendance.create({
+          data: {
+            id: randomUser.id,
+            organizationId: randomUser.organizationId!,
+            date: randomDate,
+            clockIn: clockIn,
+            clockOut: clockOut,
+            workingHours: 4.0,
+            isPresent: true,
+            status: "HALF_DAY",
+            notes: "Half day leave",
+          },
+        });
+      }
+    }
+
+    const totalAttendance = await prisma.attendance.count();
+    console.log(`✅ Created ${totalAttendance} attendance records`);
+
+    // Show statistics by organization
+    const orgStats = await prisma.attendance.groupBy({
+      by: ["organizationId"],
+      _count: {
+        id: true,
+      },
+    });
+
+    console.log("\n📊 Attendance Statistics by Organization:");
+    for (const stat of orgStats) {
+      const org = await prisma.organization.findUnique({
+        where: { id: stat.organizationId },
+      });
+      console.log(
+        `${org?.name}: ${stat._count.id} records`,
+      );
+    }
+  } catch (error) {
+    console.error("❌ Attendance seeding failed:", error);
+    throw error;
+  }
+}
+
+async function main() {
+  try {
+    await seedAttendances();
+    console.log("🎉 Attendance seeding completed successfully!");
+  } catch (error) {
+    console.error("💥 Attendance seeding failed:", error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Export for use in other scripts
+export default seedAttendances;
+
+// Run if called directly
+if (require.main === module) {
+  main();
+}

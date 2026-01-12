@@ -1,0 +1,33 @@
+model Product {
+  id              Int           @id @default(autoincrement())
+  organizationId  Int           // Tenant isolation
+  name            String
+  description     String?
+  price           Decimal       @db.Decimal(10, 2)
+  discountPrice   Decimal?      @db.Decimal(10, 2)
+  sku             String        
+  stock           Int           @default(0)
+  brand           String?
+  image_url       String?
+  image_public_id String?
+  is_active       Boolean       @default(true)
+  is_featured     Boolean       @default(false)
+  status          ProductStatus @default(ACTIVE)
+  stock_status    StockStatus   @default(IN_STOCK)
+  weight          Decimal?      @db.Decimal(10, 2)
+  dimensions      String?
+  tags            Json?         @default("[]")
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  subCategoryId   Int?
+  
+  // Organization relation
+  // organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  sales           Order[]
+  packageItems    PackageItem[]
+  subCategory     SubCategory?  @relation(fields: [subCategoryId], references: [id])
+
+  @@unique([sku])
+  @@index([organizationId])
+}

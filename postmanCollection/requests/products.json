@@ -1,0 +1,19 @@
+{
+  "info": {
+    "name": "Product Management",
+    "description": "Product CRUD operations with advanced filtering capabilities"
+  },
+  "item": [
+    {
+      "name": "Product Management",
+      "item": [
+        {"name": "Create Product", "method": "POST", "endpoint": "/products", "description": "Create a new product in the system", "auth": "Bearer Token", "headers": {"Content-Type": "application/json", "Authorization": "Bearer {{access_token}}"}, "body": {"name": "Premium Laptop", "description": "High-performance laptop for professionals", "sku": "LAP-001", "price": 1299.99, "quantity": 50, "category": "Electronics", "brand": "TechBrand", "imageUrl": "https://example.com/images/laptop.jpg", "isActive": true}, "requiredFields": ["name", "sku", "price", "quantity"], "optionalFields": ["description", "category", "brand", "imageUrl", "isActive"], "expectedResponse": {"status": 201, "saveVariables": {"product_id": "response.data.id"}}},
+        {"name": "Get All Products (Basic)", "method": "GET", "endpoint": "/products", "description": "Get paginated list of products with basic pagination", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "queryParams": {"page": 1, "limit": 10, "sort": "desc", "sortBy": "created_at"}, "expectedResponse": {"status": 200}},
+        {"name": "Get Product by ID", "method": "GET", "endpoint": "/products/{{product_id}}", "description": "Get detailed information about a specific product", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}},
+        {"name": "Update Product", "method": "PUT", "endpoint": "/products/{{product_id}}", "description": "Update product information. At least one field must be provided. SKU cannot be updated.", "auth": "Bearer Token", "headers": {"Content-Type": "application/json", "Authorization": "Bearer {{access_token}}"}, "body": {"name": "Premium Laptop - Updated", "description": "High-performance laptop for professionals with upgraded specs", "price": 1399.99, "quantity": 45, "category": "Electronics", "brand": "TechBrand Pro", "isActive": true}, "optionalFields": ["name", "description", "price", "quantity", "category", "brand", "imageUrl", "isActive"], "note": "SKU field cannot be updated after creation", "expectedResponse": {"status": 200}},
+        {"name": "Delete Product", "method": "DELETE", "endpoint": "/products/{{product_id}}", "description": "Permanently delete a product from the system", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}}
+      ]
+    }
+  ]
+}
+    

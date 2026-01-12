@@ -1,0 +1,32 @@
+model Package {
+  id              Int           @id @default(autoincrement())
+  name            String
+  description     String?
+  sku             String        @unique
+  discountPrice   Decimal?      @db.Decimal(10, 2)
+  savingsAmount   Decimal?      @db.Decimal(10, 2)
+  savingsPercent  Decimal?      @db.Decimal(5, 2)
+  is_active       Boolean       @default(true)
+  is_featured     Boolean       @default(false)
+  image_url       String?
+  image_public_id String?
+  tags            String[]      @default([])
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  packagePrice    Decimal?     @db.Decimal(12, 2)
+  
+  orders          Order[]
+  items           PackageItem[]
+}
+
+model PackageItem {
+  id         Int      @id @default(autoincrement())
+  packageId  Int
+  productId  Int
+  quantity   Int      @default(1)
+  created_at DateTime @default(now())
+  package    Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id])
+
+  @@unique([packageId, productId])
+}

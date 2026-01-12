@@ -1,0 +1,281 @@
+{
+  "info": {
+    "_postman_id": "reminder-apis-collection",
+    "name": "Customer Reminders API",
+    "description": "API collection for customer reminder management - allows agents to set reminders to call customers at specific times",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Reminder",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"customerId\": 1,\n    \"title\": \"Follow up call\",\n    \"note\": \"Customer was interested in the premium package, follow up for discount offer\",\n    \"remindAt\": \"2024-12-03T10:00:00.000Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders"]
+        },
+        "description": "Create a new reminder for a customer. The remindAt must be a future date."
+      }
+    },
+    {
+      "name": "Get All Reminders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders?status=PENDING&limit=50&offset=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders"],
+          "query": [
+            {
+              "key": "status",
+              "value": "PENDING",
+              "description": "Filter by status: PENDING, COMPLETED, CANCELLED, EXPIRED"
+            },
+            {
+              "key": "customerId",
+              "value": "1",
+              "disabled": true,
+              "description": "Filter by customer ID"
+            },
+            {
+              "key": "fromDate",
+              "value": "2024-12-01T00:00:00.000Z",
+              "disabled": true,
+              "description": "Filter reminders from this date"
+            },
+            {
+              "key": "toDate",
+              "value": "2024-12-31T23:59:59.000Z",
+              "disabled": true,
+              "description": "Filter reminders until this date"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Get all reminders for the authenticated user with optional filters"
+      }
+    },
+    {
+      "name": "Get Reminder by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "1"]
+        },
+        "description": "Get a single reminder by ID"
+      }
+    },
+    {
+      "name": "Get Reminder Statistics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "stats"]
+        },
+        "description": "Get reminder statistics including pending, completed, overdue counts"
+      }
+    },
+    {
+      "name": "Get Upcoming Reminders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/upcoming?withinMinutes=60",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "upcoming"],
+          "query": [
+            {
+              "key": "withinMinutes",
+              "value": "60",
+              "description": "Get reminders due within this many minutes (default: 60)"
+            }
+          ]
+        },
+        "description": "Get reminders that are due within the specified time window"
+      }
+    },
+    {
+      "name": "Get Overdue Reminders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/overdue",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "overdue"]
+        },
+        "description": "Get reminders that are past due but still pending"
+      }
+    },
+    {
+      "name": "Get Customer Reminders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/customer/1?allUsers=false",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "customer", "1"],
+          "query": [
+            {
+              "key": "allUsers",
+              "value": "false",
+              "description": "If true, get reminders from all users for this customer"
+            }
+          ]
+        },
+        "description": "Get all reminders for a specific customer"
+      }
+    },
+    {
+      "name": "Update Reminder",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Updated follow up call\",\n    \"note\": \"Customer confirmed interest, prepare special offer\",\n    \"remindAt\": \"2024-12-04T14:00:00.000Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "1"]
+        },
+        "description": "Update a reminder's title, note, or scheduled time"
+      }
+    },
+    {
+      "name": "Complete Reminder",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/1/complete",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "1", "complete"]
+        },
+        "description": "Mark a reminder as completed"
+      }
+    },
+    {
+      "name": "Cancel Reminder",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/1/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "1", "cancel"]
+        },
+        "description": "Cancel a reminder"
+      }
+    },
+    {
+      "name": "Delete Reminder",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reminders/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reminders", "1"]
+        },
+        "description": "Delete a reminder permanently"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": "your-auth-token-here"
+    }
+  ]
+}

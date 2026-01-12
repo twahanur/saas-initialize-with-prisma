@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Optilux CRM - Image Module",
+    "description": "Postman collection for image upload, deletion, and optimization endpoints in Optilux CRM Backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "optilux-crm-image-module",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "user_id", "value": "", "type": "string" },
+    { "key": "product_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Image Module",
+      "item": [
+        {
+          "name": "Upload User Avatar",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": "" }]
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/avatar",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}", "avatar"]
+            },
+            "description": "Upload avatar image for a user. Requires authentication."
+          }
+        },
+        {
+          "name": "Delete User Avatar",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/avatar",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}", "avatar"]
+            },
+            "description": "Delete avatar image for a user. Requires authentication."
+          }
+        },
+        {
+          "name": "Upload Product Image",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "product_image", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/products/{{product_id}}/image",
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_id}}", "image"]
+            },
+            "description": "Upload product image. Requires admin authentication."
+          }
+        },
+        {
+          "name": "Delete Product Image",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{{product_id}}/image",
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_id}}", "image"]
+            },
+            "description": "Delete product image. Requires admin authentication."
+          }
+        },
+        {
+          "name": "Get Optimized Image URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/images/optimize?publicId=PUBLIC_ID&width=500&height=500&quality=auto&format=jpg",
+              "host": ["{{base_url}}"],
+              "path": ["images", "optimize"],
+              "query": [
+                { "key": "publicId", "value": "PUBLIC_ID" },
+                { "key": "width", "value": "500" },
+                { "key": "height", "value": "500" },
+                { "key": "quality", "value": "auto" },
+                { "key": "format", "value": "jpg" }
+              ]
+            },
+            "description": "Get optimized image URL from Cloudinary."
+          }
+        }
+      ]
+    }
+  ]
+}

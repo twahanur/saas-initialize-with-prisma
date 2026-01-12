@@ -1,0 +1,356 @@
+{
+  "info": {
+    "name": "Attendance Management API",
+    "description": "Comprehensive attendance management system for OptiluxBD CRM with shift management, break tracking, and late monitoring",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Agent Attendance",
+      "item": [
+        {
+          "name": "Check In",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shift\": \"MORNING\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "check-in"]
+            }
+          }
+        },
+        {
+          "name": "Check In - Evening Shift",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shift\": \"EVENING\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "check-in"]
+            }
+          }
+        },
+        {
+          "name": "Check Out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/check-out",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "check-out"]
+            }
+          }
+        },
+        {
+          "name": "Get My Today's Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "my"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Break Management",
+      "item": [
+        {
+          "name": "Start Break",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/break/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "break", "start"]
+            }
+          }
+        },
+        {
+          "name": "End Break",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/break/end",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance", "break", "end"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Management",
+      "item": [
+        {
+          "name": "Get All Attendances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attendances by Agent",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?agentId=1&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "agentId",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attendances by Shift",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?shift=MORNING&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "shift",
+                  "value": "MORNING"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Late Attendances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?status=LATE&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "LATE"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attendances by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?from=2024-01-01&to=2024-01-31&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2024-01-31"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Filtered Attendances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance?agentId=1&shift=MORNING&status=PRESENT&from=2024-01-01&to=2024-01-31&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "attendance"],
+              "query": [
+                {
+                  "key": "agentId",
+                  "value": "1"
+                },
+                {
+                  "key": "shift",
+                  "value": "MORNING"
+                },
+                {
+                  "key": "status",
+                  "value": "PRESENT"
+                },
+                {
+                  "key": "from",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2024-01-31"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "your_jwt_token_here",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String        @unique
+  slug          String?       @unique
+  description   String?
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+  
+  subCategories SubCategory[]
+}
+
+model SubCategory {
+  id             Int          @id @default(autoincrement())
+  name           String
+  slug           String?      @unique
+  description    String?
+  categoryId     Int
+  created_at     DateTime     @default(now())
+  updated_at     DateTime     @updatedAt
+  
+  products       Product[]
+  category       Category     @relation(fields: [categoryId], references: [id])
+}

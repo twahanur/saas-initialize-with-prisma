@@ -1,0 +1,429 @@
+{
+  "info": {
+    "name": "Customer Addresses API",
+    "description": "API endpoints for managing customer addresses in OptiluxCRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "addressId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Customer Address",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"division\": \"Dhaka\",\n  \"city\": \"Dhaka\",\n  \"thana\": \"Dhanmondi\",\n  \"post\": \"1209\",\n  \"street\": \"Road 27, House 12, Dhanmondi Residential Area\",\n  \"zone_id\": 1,\n  \"geo_lat\": 23.7465,\n  \"geo_lng\": 90.3763\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Create a new address for a specific customer. Requires customers.update permission.\n\nRequired fields:\n- division: Division name (2-100 characters)\n- city: City name (2-100 characters)\n- thana: Thana/Upazila name (2-100 characters)\n- post: Postal code (2-20 characters)\n- street: Street address (5-200 characters)\n\nOptional fields:\n- zone_id: Zone identifier (positive integer)\n- geo_lat: Latitude (-90 to 90)\n- geo_lng: Longitude (-180 to 180)"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Customer Addresses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId?page=1&limit=10&sort=desc&sortBy=created_at",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Page number (default: 1)"
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Items per page (default: 10)"
+            },
+            {
+              "key": "sort",
+              "value": "desc",
+              "description": "Sort order: asc or desc (default: desc)"
+            },
+            {
+              "key": "sortBy",
+              "value": "created_at",
+              "description": "Field to sort by (default: created_at)"
+            },
+            {
+              "key": "search",
+              "value": "",
+              "description": "Search in all address fields",
+              "disabled": true
+            },
+            {
+              "key": "division",
+              "value": "",
+              "description": "Filter by division",
+              "disabled": true
+            },
+            {
+              "key": "city",
+              "value": "",
+              "description": "Filter by city",
+              "disabled": true
+            },
+            {
+              "key": "thana",
+              "value": "",
+              "description": "Filter by thana",
+              "disabled": true
+            },
+            {
+              "key": "post",
+              "value": "",
+              "description": "Filter by postal code",
+              "disabled": true
+            },
+            {
+              "key": "street",
+              "value": "",
+              "description": "Filter by street",
+              "disabled": true
+            }
+          ],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "description": "Get all addresses for a specific customer with pagination and filtering. Requires customers.view permission.\n\nSupports:\n- Pagination (page, limit)\n- Sorting (sort, sortBy)\n- Full-text search (search parameter)\n- Field-specific filters (division, city, thana, post, street)"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Customer Addresses - With Search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId?page=1&limit=10&search=Dhaka",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "search",
+              "value": "Dhaka",
+              "description": "Search for 'Dhaka' in all address fields"
+            }
+          ],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "description": "Example: Search for addresses containing 'Dhaka' in any field"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Customer Addresses - Filter by City",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId?city=Dhaka&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Dhaka",
+              "description": "Filter addresses in Dhaka city"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "description": "Example: Filter addresses by specific city"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Customer Address by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId", ":id"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            },
+            {
+              "key": "id",
+              "value": "{{addressId}}",
+              "description": "Address ID"
+            }
+          ]
+        },
+        "description": "Get a specific address for a customer by address ID. Requires customers.view permission.\n\nVerifies that the address belongs to the specified customer."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Customer Address",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId", ":id"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            },
+            {
+              "key": "id",
+              "value": "{{addressId}}",
+              "description": "Address ID"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"street\": \"Road 32, House 25, Dhanmondi Residential Area\",\n  \"zone_id\": 2,\n  \"geo_lat\": 23.7475,\n  \"geo_lng\": 90.3773\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Update a specific address for a customer. Requires customers.update permission.\n\nAll fields are optional. Only include fields you want to update:\n- division\n- city\n- thana\n- post\n- street\n- zone_id\n- geo_lat\n- geo_lng\n\nVerifies that the address belongs to the specified customer before updating."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Customer Address - Full Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId", ":id"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            },
+            {
+              "key": "id",
+              "value": "{{addressId}}",
+              "description": "Address ID"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"division\": \"Chittagong\",\n  \"city\": \"Chittagong\",\n  \"thana\": \"Agrabad\",\n  \"post\": \"4100\",\n  \"street\": \"CDA Avenue, House 45\",\n  \"zone_id\": 5,\n  \"geo_lat\": 22.3569,\n  \"geo_lng\": 91.7832\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Example: Update all fields of an address"
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Customer Address",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId", ":id"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            },
+            {
+              "key": "id",
+              "value": "{{addressId}}",
+              "description": "Address ID"
+            }
+          ]
+        },
+        "description": "Delete a specific address for a customer. Requires customers.update permission.\n\nVerifies that the address belongs to the specified customer before deleting."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Customer Address - Sylhet",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"division\": \"Sylhet\",\n  \"city\": \"Sylhet\",\n  \"thana\": \"Zindabazar\",\n  \"post\": \"3100\",\n  \"street\": \"Chowhatta, Shop 12\",\n  \"zone_id\": 3,\n  \"geo_lat\": 24.8949,\n  \"geo_lng\": 91.8687\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Example: Create address in Sylhet division"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Customer Address - Without Coordinates",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/addresses/customer/:customerId",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "addresses", "customer", ":customerId"],
+          "variable": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}",
+              "description": "Customer ID"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"division\": \"Rajshahi\",\n  \"city\": \"Rajshahi\",\n  \"thana\": \"Boalia\",\n  \"post\": \"6100\",\n  \"street\": \"Shaheb Bazar, Lane 5\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Example: Create address without optional geo coordinates and zone_id"
+      },
+      "response": []
+    }
+  ]
+}

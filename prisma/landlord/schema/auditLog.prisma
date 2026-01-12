@@ -1,0 +1,29 @@
+model AuditLog {
+  id             Int          @id @default(autoincrement())
+  organizationId Int          // Tenant isolation
+  entityType     String
+  entityId       String
+  action         AuditAction
+  userId         Int?
+  userName       String?
+  userEmail      String?
+  previousData   Json?
+  newData        Json?
+  changedFields  Json?
+  ipAddress      String?
+  userAgent      String?
+  endpoint       String?
+  method         String?
+  createdAt      DateTime     @default(now())
+  
+  // Organization relation
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,652 @@
+{
+	"info": {
+		"_postman_id": "order-commission-collection-001",
+		"name": "OptiluxCRM - Orders & Commissions",
+		"description": "Complete Postman collection for Orders and Commission APIs\n\n## Features:\n- Orders Management (Create orders with automatic commission calculation)\n- Commission Reporting (Monthly, YTD, Date Range)\n- Agent-specific and Admin views\n- RBAC Testing (Permission-based access)\n- Auto-save tokens and IDs\n\n## Auth Flow:\n- Cookie-based authentication (accessToken auto-sent)\n- Bearer token fallback for Postman\n- Login once → token auto-saved for all requests\n\n## Permissions Required:\n- **orders.create**: Create orders (AGENT, ADMIN)\n- **commissions.view.own**: View own commissions (AGENT, ADMIN)\n- **commissions.view.all**: View all agent commissions (ADMIN only)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "order_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "customer_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "product_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "agent_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup & Authentication",
+			"item": [
+				{
+					"name": "Login as Agent",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save access token for subsequent requests",
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set('access_token', jsonData.data.token);",
+									"        console.log('✅ Token saved:', jsonData.data.token.substring(0, 20) + '...');",
+									"    }",
+									"    if (jsonData.data && jsonData.data.user) {",
+									"        pm.collectionVariables.set('agent_id', jsonData.data.user.id);",
+									"        console.log('✅ Agent ID saved:', jsonData.data.user.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"Password@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login as agent to get access token. Token is automatically saved for all subsequent requests.\n\n**Default Credentials:**\n- Email: admin@gmail.com\n- Password: Password@123\n\n**Response includes:**\n- accessToken (saved automatically)\n- user details with ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save access token for admin requests",
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set('access_token', jsonData.data.token);",
+									"        console.log('✅ Admin token saved');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"Password@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login as admin to access admin-only commission endpoints.\n\n**Required for:**\n- Viewing other agents' commissions\n- Admin commission reports"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints to obtain access tokens for API requests."
+		},
+		{
+			"name": "Orders Management",
+			"item": [
+				{
+					"name": "Create Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save order ID for subsequent requests",
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.id) {",
+									"        pm.collectionVariables.set('order_id', jsonData.data.id);",
+									"        console.log('✅ Order ID saved:', jsonData.data.id);",
+									"    }",
+									"    // Save related IDs if present",
+									"    if (jsonData.data && jsonData.data.customerId) {",
+									"        pm.collectionVariables.set('customer_id', jsonData.data.customerId);",
+									"    }",
+									"    if (jsonData.data && jsonData.data.productId) {",
+									"        pm.collectionVariables.set('product_id', jsonData.data.productId);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a new order transaction.\n\n**Permission Required:** `orders.create` (AGENT, ADMIN)\n\n**Request Body:**\n- `customerId` (required): Customer ID\n- `productId` (required): Product ID\n- `quantity` (optional, default: 1): Quantity to sell\n\n**Automatic Calculations:**\n- `totalAmount` = product.price × quantity\n- `commission` = agent.commissionRate × totalAmount / 100\n- `agentId` = authenticated user ID\n- `orderDate` = current timestamp\n\n**Validations:**\n- Product must exist and be ACTIVE\n- Stock must be sufficient\n- Customer must exist\n- Quantity must be positive integer\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"agentId\": 1,\n    \"customerId\": 1,\n    \"productId\": 1,\n    \"quantity\": 2,\n    \"totalAmount\": \"200.00\",\n    \"commissionRate\": \"5.00\",\n    \"commission\": \"10.00\",\n    \"orderDate\": \"2025-11-11T10:30:00.000Z\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order (Default Quantity)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    console.log('✅ Order created with default quantity (1)');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 2,\n  \"productId\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create order with default quantity (1).\n\n**Omitted Fields:**\n- `quantity` defaults to 1\n\nUseful for single-item purchases."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order (Variable IDs)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('order_id', jsonData.data.id);",
+									"    console.log('✅ Order created using collection variables');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}},\n  \"quantity\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create order using collection variables for customer and product IDs.\n\n**Variables Used:**\n- `{{customer_id}}` - Set from previous customer requests\n- `{{product_id}}` - Set from previous product requests\n\nUpdate variables in collection settings to test with different IDs."
+					},
+					"response": []
+				}
+			],
+			"description": "Orders creation and management endpoints."
+		},
+		{
+			"name": "Commission Reports",
+			"item": [
+				{
+					"name": "Agent - Own Commissions",
+					"item": [
+						{
+							"name": "Get Monthly Commission (Own)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/monthly?month=11&year=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "monthly"],
+									"query": [
+										{
+											"key": "month",
+											"value": "11",
+											"description": "Month (1-12), defaults to current month"
+										},
+										{
+											"key": "year",
+											"value": "2025",
+											"description": "Year, defaults to current year"
+										}
+									]
+								},
+								"description": "Get monthly commission summary for authenticated agent.\n\n**Permission Required:** `commissions.view.own` (AGENT, ADMIN)\n\n**Query Parameters:**\n- `month` (optional): 1-12, defaults to current month\n- `year` (optional): YYYY, defaults to current year\n\n**Response includes:**\n- Total commission earned\n- Number of orders\n- Total orders amount\n- Breakdown by product (if applicable)\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"agentId\": 1,\n    \"month\": 11,\n    \"year\": 2025,\n    \"totalCommission\": \"150.50\",\n    \"totalOrders\": 25,\n    \"totalAmount\": \"3010.00\"\n  }\n}\n```"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Commission Range (Own)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/range?startMonth=1&startYear=2025&endMonth=11&endYear=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "range"],
+									"query": [
+										{
+											"key": "startMonth",
+											"value": "1",
+											"description": "Start month (1-12)"
+										},
+										{
+											"key": "startYear",
+											"value": "2025",
+											"description": "Start year (YYYY)"
+										},
+										{
+											"key": "endMonth",
+											"value": "11",
+											"description": "End month (1-12)"
+										},
+										{
+											"key": "endYear",
+											"value": "2025",
+											"description": "End year (YYYY)"
+										}
+									]
+								},
+								"description": "Get commission for a custom date range for authenticated agent.\n\n**Permission Required:** `commissions.view.own` (AGENT, ADMIN)\n\n**Query Parameters (all required):**\n- `startMonth`: Start month (1-12)\n- `startYear`: Start year (YYYY)\n- `endMonth`: End month (1-12)\n- `endYear`: End year (YYYY)\n\n**Use Cases:**\n- Quarterly reports\n- Custom date range analysis\n- Historical commission tracking\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"agentId\": 1,\n    \"startDate\": \"2025-01-01\",\n    \"endDate\": \"2025-11-30\",\n    \"totalCommission\": \"1580.75\",\n    \"totalOrders\": 287,\n    \"totalAmount\": \"31615.00\",\n    \"monthlyBreakdown\": []\n  }\n}\n```"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Year-to-Date Commission (Own)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/ytd?year=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "ytd"],
+									"query": [
+										{
+											"key": "year",
+											"value": "2025",
+											"description": "Year (YYYY), defaults to current year"
+										}
+									]
+								},
+								"description": "Get year-to-date commission for authenticated agent.\n\n**Permission Required:** `commissions.view.own` (AGENT, ADMIN)\n\n**Query Parameters:**\n- `year` (optional): YYYY, defaults to current year\n\n**Calculates:**\n- Total commission from Jan 1 to current date\n- YTD orders count\n- YTD total amount\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"agentId\": 1,\n    \"year\": 2025,\n    \"ytdCommission\": \"1580.75\",\n    \"ytdOrders\": 287,\n    \"ytdAmount\": \"31615.00\",\n    \"asOfDate\": \"2025-11-11\"\n  }\n}\n```"
+							},
+							"response": []
+						}
+					],
+					"description": "Commission reports for authenticated agent (view own commissions)."
+				},
+				{
+					"name": "Admin - All Agent Commissions",
+					"item": [
+						{
+							"name": "Get Monthly Commission (Specific Agent)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/monthly/{{agent_id}}?month=11&year=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "monthly", "{{agent_id}}"],
+									"query": [
+										{
+											"key": "month",
+											"value": "11",
+											"description": "Month (1-12)"
+										},
+										{
+											"key": "year",
+											"value": "2025",
+											"description": "Year (YYYY)"
+										}
+									]
+								},
+								"description": "Get monthly commission for a specific agent (Admin only).\n\n**Permission Required:** `commissions.view.all` (ADMIN only)\n\n**URL Parameters:**\n- `agentId`: User ID of the agent\n\n**Query Parameters:**\n- `month` (optional): 1-12, defaults to current\n- `year` (optional): YYYY, defaults to current\n\n**Admin Use Cases:**\n- Review agent performance\n- Verify commission calculations\n- Generate payroll reports"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Commission Range (Specific Agent)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/range/{{agent_id}}?startMonth=1&startYear=2025&endMonth=11&endYear=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "range", "{{agent_id}}"],
+									"query": [
+										{
+											"key": "startMonth",
+											"value": "1"
+										},
+										{
+											"key": "startYear",
+											"value": "2025"
+										},
+										{
+											"key": "endMonth",
+											"value": "11"
+										},
+										{
+											"key": "endYear",
+											"value": "2025"
+										}
+									]
+								},
+								"description": "Get commission range for specific agent (Admin only).\n\n**Permission Required:** `commissions.view.all` (ADMIN only)\n\n**URL Parameters:**\n- `agentId`: User ID of the agent\n\n**Query Parameters (all required):**\n- `startMonth`, `startYear`, `endMonth`, `endYear`\n\n**Admin Benefits:**\n- Compare agent performance\n- Quarterly reviews\n- Historical analysis"
+							},
+							"response": []
+						},
+						{
+							"name": "Get YTD Commission (Specific Agent)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/commissions/ytd/{{agent_id}}?year=2025",
+									"host": ["{{base_url}}"],
+									"path": ["commissions", "ytd", "{{agent_id}}"],
+									"query": [
+										{
+											"key": "year",
+											"value": "2025"
+										}
+									]
+								},
+								"description": "Get year-to-date commission for specific agent (Admin only).\n\n**Permission Required:** `commissions.view.all` (ADMIN only)\n\n**URL Parameters:**\n- `agentId`: User ID of the agent\n\n**Query Parameters:**\n- `year` (optional): YYYY, defaults to current\n\n**Admin Dashboard:**\n- Top performers YTD\n- Commission payout planning\n- Agent performance metrics"
+							},
+							"response": []
+						}
+					],
+					"description": "Admin-only commission reports for viewing any agent's commissions."
+				}
+			],
+			"description": "Commission reporting and analytics endpoints for agents and admins."
+		},
+		{
+			"name": "Error Cases & Validation",
+			"item": [
+				{
+					"name": "Create Order - Insufficient Stock",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": 99999\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test insufficient stock error.\n\n**Expected:** 400 Bad Request\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Insufficient stock. Available: X, Requested: 99999\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Product Not Found",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 99999,\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test product not found error.\n\n**Expected:** 404 Not Found\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Product not found or inactive\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Customer Not Found",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 99999,\n  \"productId\": 1,\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test customer not found error.\n\n**Expected:** 404 Not Found\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Customer not found\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Invalid Quantity",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": -5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test validation error for negative quantity.\n\n**Expected:** 400 Bad Request\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [{\n    \"field\": \"quantity\",\n    \"message\": \"Quantity must be a positive integer\"\n  }]\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Missing Required Fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test validation error for missing required fields.\n\n**Expected:** 400 Bad Request\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\"field\": \"customerId\", \"message\": \"Customer ID is required\"},\n    {\"field\": \"productId\", \"message\": \"Product ID is required\"}\n  ]\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Error cases and validation testing for orders endpoints."
+		},
+		{
+			"name": "RBAC & Permissions Testing",
+			"item": [
+				{
+					"name": "No Authentication",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test authentication requirement.\n\n**Expected:** 401 Unauthorized\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Unauthorized. Please log in.\"\n}\n```\n\n**Note:** Auth is disabled for this request only."
+					},
+					"response": []
+				},
+				{
+					"name": "Insufficient Permissions - Create Order",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test permission requirement for creating orders.\n\n**To Test:**\n1. Login as user without `orders.create` permission\n2. Try to create order\n\n**Expected:** 403 Forbidden\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Insufficient permissions. Required: orders.create\"\n}\n```\n\n**Required Permission:** `orders.create`"
+					},
+					"response": []
+				},
+				{
+					"name": "Agent View Other Agent Commission",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/commissions/monthly/2?month=11&year=2025",
+							"host": ["{{base_url}}"],
+							"path": ["commissions", "monthly", "2"],
+							"query": [
+								{
+									"key": "month",
+									"value": "11"
+								},
+								{
+									"key": "year",
+									"value": "2025"
+								}
+							]
+						},
+						"description": "Test agent trying to view another agent's commission.\n\n**To Test:**\n1. Login as Agent (not admin)\n2. Try to view another agent's commission\n\n**Expected:** 403 Forbidden\n\n**Response:**\n```json\n{\n  \"success\": false,\n  \"message\": \"Insufficient permissions. Required: commissions.view.all\"\n}\n```\n\n**Required Permission:** `commissions.view.all` (ADMIN only)"
+					},
+					"response": []
+				}
+			],
+			"description": "RBAC and permission testing for authentication and authorization."
+		}
+	]
+}

@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "Users - Unassigned Agents",
+    "_postman_id": "0f3a9b5d-7f34-4f8c-9d9b-0b8a2d1f2e11",
+    "description": "Returns only agents who are not assigned to any team. Supports search, pagination, and sorting like get-all-users.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{access_token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api/v1", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "page", "value": "1", "type": "string" },
+    { "key": "limit", "value": "10", "type": "string" },
+    { "key": "search", "value": "", "type": "string" },
+    { "key": "is_active", "value": "", "type": "string" },
+    { "key": "status", "value": "", "type": "string" },
+    { "key": "sortBy", "value": "created_at", "type": "string" },
+    { "key": "sort", "value": "desc", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Get Unassigned Agents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/users/unassigned-agents?page={{page}}&limit={{limit}}&search={{search}}&is_active={{is_active}}&status={{status}}&sortBy={{sortBy}}&sort={{sort}}",
+          "host": ["{{base_url}}"],
+          "path": ["users", "unassigned-agents"],
+          "query": [
+            { "key": "page", "value": "{{page}}", "description": "Page number (default 1)" },
+            { "key": "limit", "value": "{{limit}}", "description": "Items per page (default 10, max 100)" },
+            { "key": "search", "value": "{{search}}", "description": "Search in userId, name, email, phone", "disabled": true },
+            { "key": "is_active", "value": "{{is_active}}", "description": "true | false", "disabled": true },
+            { "key": "status", "value": "{{status}}", "description": "Optional status filter", "disabled": true },
+            { "key": "sortBy", "value": "{{sortBy}}", "description": "id | name | email | phone | status | is_active | created_at | updated_at | last_login", "disabled": true },
+            { "key": "sort", "value": "{{sort}}", "description": "asc | desc", "disabled": true }
+          ]
+        },
+        "description": "Returns users with role=AGENT whose ids are not present as agentId in TeamMember (i.e., not assigned to any team)."
+      },
+      "response": []
+    }
+  ]
+}

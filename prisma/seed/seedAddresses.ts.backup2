@@ -1,0 +1,112 @@
+import { PrismaClient } from "@prisma/client";
+import { faker } from "@faker-js/faker";
+
+const prisma = new PrismaClient();
+
+async function seedAddresses() {
+  console.log("📍 Starting Address Seeding...");
+
+  try {
+    // Get all organizations and customers
+    const organizations = await prisma.organization.findMany({
+      where: { isActive: true },
+      include: {
+        customers: true,
+        users: true,
+      },
+    });
+
+    if (organizations.length === 0) {
+      console.log("No organizations found for address seeding");
+      return;
+    }
+
+    let totalAddresses = 0;
+
+    for (const org of organizations) {
+      console.log(`Creating addresses for ${org.name}...`);
+
+      // Create addresses for customers
+      for (const customer of org.customers) {
+        const addressCount = faker.number.int({ min: 1, max: 3 }); // 1-3 addresses per customer
+
+        for (let i = 0; i < addressCount; i++) {
+          await prisma.address.create({
+            data: {
+              organizationId: org.id,
+              customer_id: customer.id,
+              street: faker.location.streetAddress(),
+              city: faker.location.city(),
+              division: faker.location.state(),
+              post: faker.location.zipCode(),
+              geo_lat: faker.location.latitude({ min: 20, max: 27 }),
+              geo_lng: faker.location.longitude({ min: 88, max: 93 }),
+            },
+          });
+          totalAddresses++;
+        }
+      }
+
+      // Create addresses for users (employees)
+      for (const user of org.users) {
+        if (Math.random() > 0.7) {
+          // 70% of users have addresses
+          await prisma.address.create({
+            data: {
+              organizationId: org.id,
+              user_id: user.id,
+              street: faker.location.streetAddress(),
+              city: faker.location.city(),
+              division: faker.location.state(),
+              post: faker.location.zipCode(),
+              geo_lat: faker.location.latitude({ min: 20, max: 27 }),
+              geo_lng: faker.location.longitude({ min: 88, max: 93 }),
+            },
+          });
+          totalAddresses++;
+        }
+      }
+
+      console.log(`✅ Created addresses for ${org.name}`);
+    }
+
+    // Show statistics
+    const stats = await prisma.address.groupBy({
+      by: ["organizationId"],
+      _count: { id: true },
+    });
+
+    console.log("\n📊 Address Statistics:");
+    console.log(`📍 Total Addresses: ${totalAddresses}`);
+
+    for (const stat of stats) {
+      const org = await prisma.organization.findUnique({
+        where: { id: stat.organizationId },
+      });
+      console.log(`${org?.name}: ${stat._count?.id || 0} addresses`);
+    }
+  } catch (error) {
+    console.error("❌ Address seeding failed:", error);
+    throw error;
+  }
+}
+
+async function main() {
+  try {
+    await seedAddresses();
+    console.log("🎉 Address seeding completed successfully!");
+  } catch (error) {
+    console.error("💥 Address seeding failed:", error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Export for use in other scripts
+export default seedAddresses;
+
+// Run if called directly
+if (require.main === module) {
+  main();
+}

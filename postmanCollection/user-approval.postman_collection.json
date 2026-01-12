@@ -1,0 +1,358 @@
+{
+  "info": {
+    "name": "User Approval System API",
+    "description": "API endpoints for user registration, email verification, and admin approval system in OptiluxCRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "verificationToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "User Registration & Verification",
+      "item": [
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "signup"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+8801712345678\",\n  \"password\": \"SecurePass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Register a new user account. User will receive:\n1. Email verification link\n2. After email verification, account will be pending admin approval\n3. Admin will receive email and dashboard notification\n\nRequired fields:\n- name: User's full name\n- email: Valid email address (must be unique)\n- phone: Phone number (must be unique)\n- password: Secure password\n\nFlow:\nUser Signs Up → Email Verification Required → Admin Approval Required → User Can Login"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email/:token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify-email", ":token"],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{verificationToken}}",
+                  "description": "Email verification token from email"
+                }
+              ]
+            },
+            "description": "Verify user's email address using the token sent via email.\n\nAfter successful verification:\n- User's email_verified status is set to true\n- User appears in admin's pending approval list\n- Admins receive notification about new registration\n\nUser cannot login until both email is verified AND admin approves the account."
+          },
+          "response": []
+        },
+        {
+          "name": "Resend Verification Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "resend-verification"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Resend verification email if user didn't receive it or token expired.\n\nToken expires after 24 hours."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Before Approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Attempt to login before admin approval.\n\nExpected response: Error - \"Your account is pending admin approval. You will be notified via email once approved.\"\n\nLogin requirements:\n1. Email must be verified\n2. Account must be approved by admin\n3. Account must not be suspended/disabled"
+          },
+          "response": []
+        }
+      ],
+      "description": "User registration flow with email verification"
+    },
+    {
+      "name": "Admin - User Approval",
+      "item": [
+        {
+          "name": "Get Pending Approval Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/pending-approval?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", "pending-approval"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search by name, email, or userId",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get list of all users pending admin approval.\n\nRequires: users.approve permission (Admin only)\n\nOnly shows users who have:\n- Verified their email (email_verified = true)\n- Not yet been approved (is_approved = false)\n\nSupports:\n- Pagination (page, limit)\n- Search by name, email, or userId"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Pending Approval Users - With Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/pending-approval?page=1&limit=10&search=john",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", "pending-approval"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "john",
+                  "description": "Search for users with 'john' in name, email, or userId"
+                }
+              ]
+            },
+            "description": "Example: Search for pending users with 'john' in their details"
+          },
+          "response": []
+        },
+        {
+          "name": "Approve User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/:userId/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", ":userId", "approve"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "User ID to approve"
+                }
+              ]
+            },
+            "description": "Approve a user account (Admin only).\n\nRequires: users.approve permission\n\nWhen user is approved:\n1. User's is_approved status is set to true\n2. approved_at timestamp is recorded\n3. approved_by admin ID is recorded\n4. User receives approval email with login link\n5. User receives dashboard notification\n6. User can now login\n\nValidations:\n- User must exist\n- User must have verified email\n- User must not be already approved"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/:userId/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", ":userId", "reject"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "User ID to reject"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Invalid business credentials provided\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reject a user account and delete it (Admin only).\n\nRequires: users.approve permission\n\nWhen user is rejected:\n1. User receives rejection email with reason (if provided)\n2. User account is permanently deleted from database\n3. User cannot register again with same email (unless re-registered)\n\nOptional body:\n- reason: String explaining why registration was rejected\n\nValidations:\n- User must exist\n- User must not be already approved (cannot reject approved users)"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject User - Without Reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/:userId/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", ":userId", "reject"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "User ID to reject"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Example: Reject user without providing a reason"
+          },
+          "response": []
+        }
+      ],
+      "description": "Admin endpoints for approving or rejecting user registrations. Requires users.approve permission."
+    },
+    {
+      "name": "After Approval",
+      "item": [
+        {
+          "name": "Login (After Approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Login after admin has approved the account.\n\nExpected response: Success with access token and user data\n\nSets HTTP-only cookies:\n- accessToken (7 days)\n- refreshToken (30 days)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "profile"]
+            },
+            "description": "Get authenticated user's profile information.\n\nIncludes:\n- Basic user info\n- Approval status and timestamp\n- Email verification status\n- Roles and permissions\n- Recent activities\n- Team information (if applicable)"
+          },
+          "response": []
+        }
+      ],
+      "description": "User actions after approval"
+    }
+  ]
+}

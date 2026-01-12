@@ -1,0 +1,115 @@
+{
+  "info": {
+    "_postman_id": "8f3b9f3a-4e62-4a4b-9d3a-1a2b3c4d5e6f",
+    "name": "Notifications API - Full",
+    "description": "Collection with all notification-related endpoints (get, unread-count, mark read, delete, push subscribe, vapid key and a test create endpoint). Set {{baseUrl}} and {{token}} in collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Get Notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/notifications"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Unread Count",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/unread-count"
+      }
+    },
+    {
+      "name": "Mark Notification Read",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/v1/notifications/:id/read"
+      }
+    },
+    {
+      "name": "Mark All Read",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/read-all"
+      }
+    },
+    {
+      "name": "Delete Notification",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/:id"
+      }
+    },
+    {
+      "name": "Delete All Read",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/read"
+      }
+    },
+    {
+      "name": "Get VAPID Public Key",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/push/vapid-key"
+      }
+    },
+    {
+      "name": "Subscribe to Push",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subscription\": {\n    \"endpoint\": \"https://fcm.googleapis.com/fcm/send/EXAMPLE_ENDPOINT\",\n    \"keys\": {\n      \"p256dh\": \"EXAMPLE_P256DH\",\n      \"auth\": \"EXAMPLE_AUTH\"\n    }\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/notifications/push/subscribe"
+      }
+    },
+    {
+      "name": "Unsubscribe from Push",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"endpoint\": \"https://fcm.googleapis.com/fcm/send/EXAMPLE_ENDPOINT\"\n}" },
+        "url": "{{baseUrl}}/api/v1/notifications/push/unsubscribe"
+      }
+    },
+    {
+      "name": "Get User Subscriptions",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "url": "{{baseUrl}}/api/v1/notifications/push/subscriptions"
+      }
+    },
+    {
+      "name": "Create Test Notification",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 123,\n  \"title\": \"Test Notification\",\n  \"message\": \"This is a test notification created from Postman.\",\n  \"type\": \"CUSTOM\",\n  \"priority\": \"NORMAL\",\n  \"data\": { \"from\": \"postman\" }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/notifications/create-test"
+      }
+    }
+  ]
+}

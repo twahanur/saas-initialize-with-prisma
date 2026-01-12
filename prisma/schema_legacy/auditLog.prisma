@@ -1,0 +1,25 @@
+model AuditLog {
+  id             Int          @id @default(autoincrement())
+  entityType     String
+  entityId       String
+  action         AuditAction
+  userId         Int?
+  userName       String?
+  userEmail      String?
+  previousData   Json?
+  newData        Json?
+  changedFields  String[]
+  ipAddress      String?
+  userAgent      String?
+  endpoint       String?
+  method         String?
+  createdAt      DateTime     @default(now())
+  
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

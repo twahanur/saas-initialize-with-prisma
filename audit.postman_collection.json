@@ -1,0 +1,681 @@
+{
+	"info": {
+		"_postman_id": "audit-system-collection-2025",
+		"name": "Audit System API",
+		"description": "Complete audit log system endpoints for tracking CRUD operations across all entities. Tracks who performed what action, when, and what changed.\n\n**Features:**\n- View your own audit history\n- Query entity change history\n- Admin: View user actions\n- Admin: View recent system logs\n- Admin: Get audit statistics\n\n**Authentication:** All endpoints require authentication via cookie or bearer token.\n\n**Permissions:** Admin endpoints require `audit.view` permission.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "User Audit Logs",
+			"item": [
+				{
+					"name": "Get My Audit Logs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/me?limit=50&offset=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "me"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Number of logs to return (default: 50)"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Number of logs to skip (default: 0)"
+								},
+								{
+									"key": "entityType",
+									"value": "Customer",
+									"description": "Filter by entity type (Customer, User, Order, Product, etc.)",
+									"disabled": true
+								},
+								{
+									"key": "action",
+									"value": "UPDATE",
+									"description": "Filter by action (CREATE, UPDATE, DELETE, LOGIN, LOGOUT)",
+									"disabled": true
+								},
+								{
+									"key": "startDate",
+									"value": "2025-11-01T00:00:00Z",
+									"description": "Filter logs from this date (ISO format)",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-30T23:59:59Z",
+									"description": "Filter logs until this date (ISO format)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all audit logs for the authenticated user. Shows what actions you've performed.\n\n**Authentication:** Required\n**Permission:** None (user can view own logs)\n\n**Query Parameters:**\n- `limit` - Number of records (default: 50)\n- `offset` - Pagination offset (default: 0)\n- `entityType` - Filter by entity (optional)\n- `action` - Filter by action type (optional)\n- `startDate` - Date range start (optional)\n- `endDate` - Date range end (optional)"
+					},
+					"response": [
+						{
+							"name": "Success - My Audit Logs",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/me?limit=10",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "me"],
+									"query": [
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"logs\": [\n      {\n        \"id\": 123,\n        \"entityType\": \"Customer\",\n        \"entityId\": \"OPTC-000001\",\n        \"action\": \"UPDATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"userEmail\": \"john@optilux.com\",\n        \"previousData\": {\n          \"phone\": \"01712345678\",\n          \"customerLevel\": \"BRONZE\"\n        },\n        \"newData\": {\n          \"phone\": \"01798765432\",\n          \"customerLevel\": \"SILVER\"\n        },\n        \"changedFields\": [\"phone\", \"customerLevel\"],\n        \"ipAddress\": \"192.168.1.100\",\n        \"userAgent\": \"PostmanRuntime/7.32.3\",\n        \"endpoint\": \"/api/v1/customers/1\",\n        \"method\": \"PUT\",\n        \"createdAt\": \"2025-11-18T10:30:00.000Z\"\n      },\n      {\n        \"id\": 122,\n        \"entityType\": \"Order\",\n        \"entityId\": \"1\",\n        \"action\": \"CREATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"userEmail\": \"john@optilux.com\",\n        \"previousData\": null,\n        \"newData\": {\n          \"id\": 1,\n          \"customerId\": 1,\n          \"totalAmount\": 15000,\n          \"status\": \"PENDING\"\n        },\n        \"changedFields\": [],\n        \"ipAddress\": \"192.168.1.100\",\n        \"createdAt\": \"2025-11-18T09:15:00.000Z\"\n      }\n    ],\n    \"total\": 2,\n    \"limit\": 10,\n    \"offset\": 0\n  },\n  \"message\": \"Audit logs retrieved successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get My Logs - Filter by Entity",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/me?entityType=Customer&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "me"],
+							"query": [
+								{
+									"key": "entityType",
+									"value": "Customer"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get only your Customer-related audit logs."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Logs - Filter by Action",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/me?action=CREATE&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "me"],
+							"query": [
+								{
+									"key": "action",
+									"value": "CREATE"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get only your CREATE action audit logs."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Logs - Date Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/me?startDate=2025-11-01T00:00:00Z&endDate=2025-11-18T23:59:59Z",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "me"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2025-11-01T00:00:00Z"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-18T23:59:59Z"
+								}
+							]
+						},
+						"description": "Get your audit logs within a specific date range."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for users to view their own audit history."
+		},
+		{
+			"name": "Entity History",
+			"item": [
+				{
+					"name": "Get Customer History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/entity/Customer/OPTC-000001?limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "entity", "Customer", "OPTC-000001"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								},
+								{
+									"key": "action",
+									"value": "UPDATE",
+									"description": "Filter by action type",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get complete change history for a specific customer.\n\n**Authentication:** Required\n**Permission:** None\n\n**URL Parameters:**\n- `entityType` - Entity type (Customer, User, Order, Product, etc.)\n- `entityId` - Entity identifier (e.g., OPTC-000001)\n\n**Query Parameters:**\n- `limit` - Number of records (default: 50)\n- `offset` - Pagination offset (default: 0)\n- `action` - Filter by action type (optional)"
+					},
+					"response": [
+						{
+							"name": "Success - Customer History",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/entity/Customer/OPTC-000001",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "entity", "Customer", "OPTC-000001"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"logs\": [\n      {\n        \"id\": 125,\n        \"entityType\": \"Customer\",\n        \"entityId\": \"OPTC-000001\",\n        \"action\": \"UPDATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"userEmail\": \"john@optilux.com\",\n        \"previousData\": {\n          \"phone\": \"01798765432\",\n          \"customerLevel\": \"SILVER\"\n        },\n        \"newData\": {\n          \"phone\": \"01798765432\",\n          \"customerLevel\": \"GOLD\"\n        },\n        \"changedFields\": [\"customerLevel\"],\n        \"createdAt\": \"2025-11-18T14:20:00.000Z\"\n      },\n      {\n        \"id\": 123,\n        \"entityType\": \"Customer\",\n        \"entityId\": \"OPTC-000001\",\n        \"action\": \"UPDATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"previousData\": {\n          \"phone\": \"01712345678\",\n          \"customerLevel\": \"BRONZE\"\n        },\n        \"newData\": {\n          \"phone\": \"01798765432\",\n          \"customerLevel\": \"SILVER\"\n        },\n        \"changedFields\": [\"phone\", \"customerLevel\"],\n        \"createdAt\": \"2025-11-18T10:30:00.000Z\"\n      },\n      {\n        \"id\": 100,\n        \"entityType\": \"Customer\",\n        \"entityId\": \"OPTC-000001\",\n        \"action\": \"CREATE\",\n        \"userId\": 3,\n        \"userName\": \"Admin User\",\n        \"previousData\": null,\n        \"newData\": {\n          \"customerId\": \"OPTC-000001\",\n          \"name\": \"Rahim Ahmed\",\n          \"phone\": \"01712345678\"\n        },\n        \"changedFields\": [],\n        \"createdAt\": \"2025-11-15T08:00:00.000Z\"\n      }\n    ],\n    \"total\": 3,\n    \"limit\": 50,\n    \"offset\": 0\n  },\n  \"message\": \"Entity history retrieved successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Order History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/entity/Order/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "entity", "Order", "1"]
+						},
+						"description": "Get complete change history for a specific order."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/entity/User/5",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "entity", "User", "5"]
+						},
+						"description": "Get complete change history for a specific user account."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Product History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/entity/Product/SKU-12345",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "entity", "Product", "SKU-12345"]
+						},
+						"description": "Get complete change history for a specific product."
+					},
+					"response": []
+				}
+			],
+			"description": "Track complete change history for any entity in the system."
+		},
+		{
+			"name": "Admin - User Actions",
+			"item": [
+				{
+					"name": "Get User Actions (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/user/5?limit=50&offset=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "user", "5"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "entityType",
+									"value": "Order",
+									"description": "Filter by entity type",
+									"disabled": true
+								},
+								{
+									"key": "action",
+									"value": "CREATE",
+									"description": "Filter by action type",
+									"disabled": true
+								},
+								{
+									"key": "startDate",
+									"value": "2025-11-01T00:00:00Z",
+									"description": "Date range start",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-30T23:59:59Z",
+									"description": "Date range end",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all audit logs for a specific user. Admin only.\n\n**Authentication:** Required\n**Permission:** `audit.view` required\n\n**URL Parameters:**\n- `userId` - User ID to query\n\n**Query Parameters:**\n- `limit` - Number of records (default: 50)\n- `offset` - Pagination offset (default: 0)\n- `entityType` - Filter by entity (optional)\n- `action` - Filter by action type (optional)\n- `startDate` - Date range start (optional)\n- `endDate` - Date range end (optional)"
+					},
+					"response": [
+						{
+							"name": "Success - User Actions",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/user/5?entityType=Order&limit=20",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "user", "5"],
+									"query": [
+										{
+											"key": "entityType",
+											"value": "Order"
+										},
+										{
+											"key": "limit",
+											"value": "20"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"logs\": [\n      {\n        \"id\": 130,\n        \"entityType\": \"Order\",\n        \"entityId\": \"5\",\n        \"action\": \"CREATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"userEmail\": \"john@optilux.com\",\n        \"newData\": {\n          \"id\": 5,\n          \"customerId\": 3,\n          \"totalAmount\": 25000,\n          \"status\": \"PENDING\"\n        },\n        \"createdAt\": \"2025-11-18T15:45:00.000Z\"\n      },\n      {\n        \"id\": 122,\n        \"entityType\": \"Order\",\n        \"entityId\": \"1\",\n        \"action\": \"CREATE\",\n        \"userId\": 5,\n        \"userName\": \"John Agent\",\n        \"newData\": {\n          \"id\": 1,\n          \"customerId\": 1,\n          \"totalAmount\": 15000\n        },\n        \"createdAt\": \"2025-11-18T09:15:00.000Z\"\n      }\n    ],\n    \"total\": 2,\n    \"limit\": 20,\n    \"offset\": 0\n  },\n  \"message\": \"User actions retrieved successfully\"\n}"
+						},
+						{
+							"name": "Error - Permission Denied",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/user/5",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "user", "5"]
+								}
+							},
+							"status": "Forbidden",
+							"code": 403,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": false,\n  \"message\": \"Access denied. You do not have permission to perform this action.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Monitor Agent Activity",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/user/5?startDate=2025-11-18T00:00:00Z&endDate=2025-11-18T23:59:59Z",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "user", "5"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2025-11-18T00:00:00Z"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-18T23:59:59Z"
+								}
+							]
+						},
+						"description": "Monitor all actions performed by an agent today."
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints to monitor user activity. Requires `audit.view` permission."
+		},
+		{
+			"name": "Admin - Recent Logs",
+			"item": [
+				{
+					"name": "Get Recent Logs (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/recent?limit=100&offset=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "recent"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "100"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "entityType",
+									"value": "Customer",
+									"description": "Filter by entity type",
+									"disabled": true
+								},
+								{
+									"key": "action",
+									"value": "DELETE",
+									"description": "Filter by action type",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get recent audit logs across the entire system. Admin only.\n\n**Authentication:** Required\n**Permission:** `audit.view` required\n\n**Query Parameters:**\n- `limit` - Number of records (default: 100)\n- `offset` - Pagination offset (default: 0)\n- `entityType` - Filter by entity (optional)\n- `action` - Filter by action type (optional)"
+					},
+					"response": [
+						{
+							"name": "Success - Recent Logs",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/recent?limit=10",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "recent"],
+									"query": [
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"logs\": [\n      {\n        \"id\": 150,\n        \"entityType\": \"Product\",\n        \"entityId\": \"SKU-99999\",\n        \"action\": \"DELETE\",\n        \"userId\": 3,\n        \"userName\": \"Admin User\",\n        \"previousData\": {\n          \"sku\": \"SKU-99999\",\n          \"name\": \"Old Product\",\n          \"price\": 1000\n        },\n        \"newData\": null,\n        \"createdAt\": \"2025-11-18T16:30:00.000Z\"\n      },\n      {\n        \"id\": 149,\n        \"entityType\": \"Customer\",\n        \"entityId\": \"OPTC-000005\",\n        \"action\": \"CREATE\",\n        \"userId\": 8,\n        \"userName\": \"Sarah Agent\",\n        \"newData\": {\n          \"customerId\": \"OPTC-000005\",\n          \"name\": \"New Customer\"\n        },\n        \"createdAt\": \"2025-11-18T16:25:00.000Z\"\n      }\n    ],\n    \"total\": 2,\n    \"limit\": 10,\n    \"offset\": 0\n  },\n  \"message\": \"Recent logs retrieved successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Monitor Deletions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/recent?action=DELETE&limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "recent"],
+							"query": [
+								{
+									"key": "action",
+									"value": "DELETE"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Monitor all deletion operations across the system."
+					},
+					"response": []
+				},
+				{
+					"name": "Monitor Customer Changes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/recent?entityType=Customer&limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "recent"],
+							"query": [
+								{
+									"key": "entityType",
+									"value": "Customer"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Monitor all recent customer-related operations."
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints to view recent system-wide audit logs. Requires `audit.view` permission."
+		},
+		{
+			"name": "Admin - Statistics",
+			"item": [
+				{
+					"name": "Get Audit Statistics (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/statistics",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "statistics"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "5",
+									"description": "Filter statistics for specific user",
+									"disabled": true
+								},
+								{
+									"key": "entityType",
+									"value": "Customer",
+									"description": "Filter statistics for specific entity type",
+									"disabled": true
+								},
+								{
+									"key": "startDate",
+									"value": "2025-11-01T00:00:00Z",
+									"description": "Date range start",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-30T23:59:59Z",
+									"description": "Date range end",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get audit statistics and analytics. Admin only.\n\n**Authentication:** Required\n**Permission:** `audit.view` required\n\n**Query Parameters:**\n- `userId` - Filter by user (optional)\n- `entityType` - Filter by entity (optional)\n- `startDate` - Date range start (optional)\n- `endDate` - Date range end (optional)\n\n**Returns:**\n- Counts by action type (CREATE, UPDATE, DELETE)\n- Counts by entity type\n- Cross-tabulation of actions and entities"
+					},
+					"response": [
+						{
+							"name": "Success - Statistics",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/audit/statistics",
+									"host": ["{{baseUrl}}"],
+									"path": ["audit", "statistics"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"byAction\": {\n      \"CREATE\": 450,\n      \"UPDATE\": 720,\n      \"DELETE\": 85,\n      \"LOGIN\": 200,\n      \"LOGOUT\": 180\n    },\n    \"byEntityType\": {\n      \"Customer\": 380,\n      \"User\": 150,\n      \"Order\": 425,\n      \"Product\": 280,\n      \"Package\": 120,\n      \"Role\": 45,\n      \"Address\": 235\n    },\n    \"byActionAndEntity\": [\n      {\n        \"action\": \"CREATE\",\n        \"entityType\": \"Customer\",\n        \"count\": 150\n      },\n      {\n        \"action\": \"UPDATE\",\n        \"entityType\": \"Customer\",\n        \"count\": 200\n      },\n      {\n        \"action\": \"CREATE\",\n        \"entityType\": \"Order\",\n        \"count\": 300\n      },\n      {\n        \"action\": \"UPDATE\",\n        \"entityType\": \"Order\",\n        \"count\": 100\n      }\n    ]\n  },\n  \"message\": \"Statistics retrieved successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "User Activity Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/statistics?userId=5&startDate=2025-11-01T00:00:00Z&endDate=2025-11-30T23:59:59Z",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "statistics"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "5"
+								},
+								{
+									"key": "startDate",
+									"value": "2025-11-01T00:00:00Z"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-11-30T23:59:59Z"
+								}
+							]
+						},
+						"description": "Get statistics for a specific user's activity this month."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Operations Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/audit/statistics?entityType=Customer",
+							"host": ["{{baseUrl}}"],
+							"path": ["audit", "statistics"],
+							"query": [
+								{
+									"key": "entityType",
+									"value": "Customer"
+								}
+							]
+						},
+						"description": "Get statistics for all customer-related operations."
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints to view audit statistics and analytics. Requires `audit.view` permission."
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

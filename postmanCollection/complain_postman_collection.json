@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Complaint Management API",
+    "description": "Complete API collection for Complaint Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Complaint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": 1,\n  \"agent_id\": 2,\n  \"subject\": \"Product Quality Issue\",\n  \"description\": \"The product I received has manufacturing defects and is not working as expected. Please resolve this issue urgently.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/complains",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains"]
+        },
+        "description": "Create a new complaint with customer and agent information"
+      }
+    },
+    {
+      "name": "Get All Complaints",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains?page=1&limit=10&sort=desc&sortBy=created_at",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "sort",
+              "value": "desc"
+            },
+            {
+              "key": "sortBy",
+              "value": "created_at"
+            }
+          ]
+        },
+        "description": "Get all complaints with pagination"
+      }
+    },
+    {
+      "name": "Get My Complaints (Agent)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "description": "JWT token for authentication"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/complains/my-complaints?page=1&limit=10&status=PENDING",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "my-complaints"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "status",
+              "value": "PENDING"
+            }
+          ]
+        },
+        "description": "Get complaints assigned to the authenticated agent"
+      }
+    },
+    {
+      "name": "Get Complaints by Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains?status=PENDING&page=1&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains"],
+          "query": [
+            {
+              "key": "status",
+              "value": "PENDING"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "Get complaints filtered by status"
+      }
+    },
+    {
+      "name": "Search Complaints",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains?search=product&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains"],
+          "query": [
+            {
+              "key": "search",
+              "value": "product"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Search complaints by subject, description, or customer name"
+      }
+    },
+    {
+      "name": "Get Complaint by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "1"]
+        },
+        "description": "Get a specific complaint by ID"
+      }
+    },
+    {
+      "name": "Update Complaint Subject & Description",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subject\": \"Updated Product Quality Issue\",\n  \"description\": \"Updated description: The product I received has severe manufacturing defects. The screen is cracked and buttons are not responsive. This needs immediate replacement.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/complains/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "1"]
+        },
+        "description": "Update complaint subject and description (not allowed for CLOSED complaints)"
+      }
+    },
+    {
+      "name": "Update Complaint Status to IN_PROGRESS",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/complains/1/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "1", "status"]
+        },
+        "description": "Update complaint status to IN_PROGRESS"
+      }
+    },
+    {
+      "name": "Update Complaint Status to CLOSED",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CLOSED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/complains/1/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "1", "status"]
+        },
+        "description": "Update complaint status to CLOSED (no further updates allowed after this)"
+      }
+    },
+    {
+      "name": "Delete Complaint",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "1"]
+        },
+        "description": "Soft delete a complaint (sets isDeleted to true)"
+      }
+    },
+    {
+      "name": "Get Complaint Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/complains/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["complains", "stats"]
+        },
+        "description": "Get complaint statistics by status"
+      }
+    }
+  ]
+}

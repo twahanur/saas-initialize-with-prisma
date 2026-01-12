@@ -1,0 +1,40 @@
+model Attendance {
+  id             Int               @id @default(autoincrement())
+  organizationId Int               // Tenant isolation
+  agentId        Int
+  date           DateTime          @db.Date
+  shift          Shift
+  checkInTime    DateTime
+  checkOutTime   DateTime?
+  status         AttendanceStatus  @default(PRESENT)
+  isLate         Boolean           @default(false)
+  lateMinutes    Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  isAttend       Boolean           @default(false)
+  
+  // Organization relation
+//   organization   Organization      @relation("OrganizationAttendances", fields: [organizationId], references: [id], onDelete: Cascade)
+  breaks         AttendanceBreak[]
+  agent          User              @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, date])
+  @@map("attendances")
+}
+
+model AttendanceBreak {
+  id             Int          @id @default(autoincrement())
+  organizationId Int          // Tenant isolation
+  attendanceId   Int
+  startTime      DateTime
+  endTime        DateTime?
+  duration       Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  // Organization relation
+  // organization   Organization @relation("OrganizationAttendanceBreaks", fields: [organizationId], references: [id], onDelete: Cascade)
+  attendance     Attendance   @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@map("attendance_breaks")
+}

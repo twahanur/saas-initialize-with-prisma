@@ -1,0 +1,813 @@
+{
+  "info": {
+    "name": "Roles & Permissions - Optilux CRM",
+    "description": "Complete Role-Based Access Control (RBAC) API collection with all role and permission management endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "optilux-crm-rbac-complete",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "role_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Authentication",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('admin_token', response.data.token);",
+                  "        console.log('Admin token saved:', response.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"YourAdminPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with admin credentials to get access token. Update email and password with your admin credentials from .env"
+          }
+        },
+        {
+          "name": "Login as User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('user_token', response.data.token);",
+                  "        console.log('User token saved:', response.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent@gmail.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with regular user credentials to test permission restrictions"
+          }
+        }
+      ],
+      "description": "Authentication endpoints to get access tokens for testing"
+    },
+    {
+      "name": "1. Permissions (All Authenticated Users)",
+      "item": [
+        {
+          "name": "Get All Permissions (Flat List)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/permissions",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "permissions"]
+            },
+            "description": "Get all available permissions as a flat array. Use this for displaying permissions in checkboxes when creating/editing roles.\n\n**Returns:** Array of {id, key, name}\n\n**Use Case:** Simple permission list for UI"
+          }
+        },
+        {
+          "name": "Get Permissions Grouped by Module",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/permissions/grouped",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "permissions", "grouped"]
+            },
+            "description": "Get permissions grouped by resource/module (users, products, customers, etc.).\n\n**Returns:** Object with module names as keys\n\n**Use Case:** Organize permissions by module in accordion/tabs UI"
+          }
+        }
+      ],
+      "description": "Permission listing endpoints - available to all authenticated users for UI display"
+    },
+    {
+      "name": "2. Role Management (Admin Only)",
+      "item": [
+        {
+          "name": "List All Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.length > 0) {",
+                  "        // Save first role ID for subsequent requests",
+                  "        pm.collectionVariables.set('role_id', response.data[0].id);",
+                  "        console.log('Role ID saved:', response.data[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Get all roles with their permissions and assigned users.\n\n**Returns:** Array of roles with nested:\n- id, name, description\n- permissions array (with permission details)\n- users array (with user details)\n\n**Use Case:** Display roles list, manage role assignments"
+          }
+        },
+        {
+          "name": "Get Single Role by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "{{role_id}}"]
+            },
+            "description": "Get detailed information about a specific role.\n\n**Returns:** Role object with permissions and users\n\n**Use Case:** View/edit role details page"
+          }
+        },
+        {
+          "name": "Create Role - MANAGER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.id) {",
+                  "        pm.collectionVariables.set('role_id', response.data.id);",
+                  "        console.log('Created role ID:', response.data.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MANAGER\",\n  \"description\": \"Manager role with full customer and product management permissions\",\n  \"permissions\": [\n    \"customers.view\",\n    \"customers.create\",\n    \"customers.update\",\n    \"customers.delete\",\n    \"products.view\",\n    \"products.create\",\n    \"products.update\",\n    \"users.view\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Create a new MANAGER role with comprehensive permissions.\n\n**Required:**\n- name: Role name (e.g., MANAGER, SALES)\n- description: Role description\n\n**Optional:**\n- permissions: Array of permission keys"
+          }
+        },
+        {
+          "name": "Create Role - SALES",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SALES\",\n  \"description\": \"Sales team with customer access\",\n  \"permissions\": [\n    \"customers.view\",\n    \"customers.create\",\n    \"products.view\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Create a SALES role with limited customer and product access"
+          }
+        },
+        {
+          "name": "Create Role - SUPPORT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SUPPORT\",\n  \"description\": \"Customer support with view-only access\",\n  \"permissions\": [\n    \"customers.view\",\n    \"products.view\",\n    \"users.view\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Create a SUPPORT role with read-only access"
+          }
+        },
+        {
+          "name": "Create Role - WAREHOUSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"WAREHOUSE\",\n  \"description\": \"Warehouse staff with product inventory management\",\n  \"permissions\": [\n    \"products.view\",\n    \"products.create\",\n    \"products.update\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Create a WAREHOUSE role for inventory management"
+          }
+        },
+        {
+          "name": "Update Role Permissions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\n    \"customers.view\",\n    \"customers.create\",\n    \"customers.update\",\n    \"products.view\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}/permissions",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "{{role_id}}", "permissions"]
+            },
+            "description": "Update permissions for an existing role. This **replaces** all existing permissions with the new array.\n\n**Required:**\n- permissions: Array of permission keys\n\n**Note:** Use GET /roles/:roleId first to see current permissions"
+          }
+        },
+        {
+          "name": "Delete Role",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "{{role_id}}"]
+            },
+            "description": "Delete a role. Only works if no users are assigned to this role.\n\n**Returns:**\n- Success: 200 with success message\n- Error: 400 with \"Cannot delete role: N user(s) still have this role\"\n\n**Use Case:** Remove unused roles"
+          }
+        }
+      ],
+      "description": "Role CRUD operations - requires Admin role"
+    },
+    {
+      "name": "3. User-Role Assignment (Admin Only)",
+      "item": [
+        {
+          "name": "Assign Role to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}/assign",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "{{role_id}}", "assign"]
+            },
+            "description": "Assign a role to a user. Users can have multiple roles.\n\n**Required:**\n- userId: ID of the user to assign role to\n\n**Features:**\n- Idempotent (safe to call multiple times)\n- User permissions = union of all assigned roles\n\n**Use Case:** Grant user access to specific features"
+          }
+        },
+        {
+          "name": "Assign Multiple Roles to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/3/assign",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "3", "assign"]
+            },
+            "description": "Example: Assign a second role to the same user. Call this endpoint multiple times with different roleIds to assign multiple roles."
+          }
+        },
+        {
+          "name": "Remove Role from User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}/remove",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "{{role_id}}", "remove"]
+            },
+            "description": "Remove a role from a user.\n\n**Required:**\n- userId: ID of the user\n\n**Returns:**\n- Success: 200 with success message\n- Error: 404 if user doesn't have this role\n\n**Use Case:** Revoke user access"
+          }
+        },
+        {
+          "name": "Get User's All Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "users", "{{user_id}}"]
+            },
+            "description": "Get all roles assigned to a specific user with full permission details.\n\n**Returns:** Array of UserRole objects with:\n- userId, roleId\n- role object (with permissions)\n- Full permission list for the role\n\n**Use Case:** Display user's roles and permissions on profile page"
+          }
+        }
+      ],
+      "description": "User-role assignment endpoints - requires Admin role"
+    },
+    {
+      "name": "4. Permission Testing",
+      "item": [
+        {
+          "name": "Test - Products View (Requires Permission)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            },
+            "description": "Test endpoint that requires 'products.view' permission.\n\n**Expected:**\n- 200 if user has products.view permission\n- 403 if user lacks permission"
+          }
+        },
+        {
+          "name": "Test - Users List (Admin Only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Test endpoint that requires 'users.view' permission.\n\n**Expected:**\n- 200 if user has users.view permission\n- 403 if user lacks permission"
+          }
+        },
+        {
+          "name": "Test - Create Product (Requires Permission)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Product\",\n  \"description\": \"Testing permission\",\n  \"price\": 99.99\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            },
+            "description": "Test endpoint that requires 'products.create' permission.\n\n**Expected:**\n- 201 if user has products.create permission\n- 403 if user lacks permission"
+          }
+        }
+      ],
+      "description": "Test endpoints to verify permission system is working correctly"
+    },
+    {
+      "name": "5. Complete Workflows",
+      "item": [
+        {
+          "name": "Workflow 1: Create Custom Role",
+          "item": [
+            {
+              "name": "Step 1 - Get Available Permissions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/roles/permissions/grouped",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "permissions", "grouped"]
+                },
+                "description": "First, get all available permissions grouped by module"
+              }
+            },
+            {
+              "name": "Step 2 - Create Role with Selected Permissions",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "    const response = pm.response.json();",
+                      "    pm.collectionVariables.set('role_id', response.data.id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"DATA_ANALYST\",\n  \"description\": \"Data analyst with read-only access\",\n  \"permissions\": [\n    \"users.view\",\n    \"products.view\",\n    \"customers.view\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/roles",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles"]
+                },
+                "description": "Create role with selected permissions from step 1"
+              }
+            },
+            {
+              "name": "Step 3 - Assign Role to User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 10\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/roles/{{role_id}}/assign",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "{{role_id}}", "assign"]
+                },
+                "description": "Assign the newly created role to a user"
+              }
+            },
+            {
+              "name": "Step 4 - Verify User Has Role",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/roles/users/10",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "users", "10"]
+                },
+                "description": "Verify the user now has the role and permissions"
+              }
+            }
+          ],
+          "description": "Complete workflow for creating and assigning a custom role"
+        },
+        {
+          "name": "Workflow 2: Update User Permissions",
+          "item": [
+            {
+              "name": "Step 1 - Get User's Current Roles",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/roles/users/10",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "users", "10"]
+                },
+                "description": "Check what roles the user currently has"
+              }
+            },
+            {
+              "name": "Step 2 - Remove Old Role",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 10\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/roles/2/remove",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "2", "remove"]
+                },
+                "description": "Remove a role from the user"
+              }
+            },
+            {
+              "name": "Step 3 - Assign New Role",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 10\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/roles/3/assign",
+                  "host": ["{{base_url}}"],
+                  "path": ["roles", "3", "assign"]
+                },
+                "description": "Assign a different role to the user"
+              }
+            }
+          ],
+          "description": "Workflow for changing a user's role/permissions"
+        }
+      ],
+      "description": "Complete workflows demonstrating common RBAC operations"
+    },
+    {
+      "name": "6. Error Cases",
+      "item": [
+        {
+          "name": "Error - Create Role Without Name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Missing name field\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Test error handling - should return 400 Bad Request"
+          }
+        },
+        {
+          "name": "Error - Assign Role to Non-existent User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 99999\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/2/assign",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "2", "assign"]
+            },
+            "description": "Test error handling - should return 404 Not Found"
+          }
+        },
+        {
+          "name": "Error - Delete Role With Users",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles/1",
+              "host": ["{{base_url}}"],
+              "path": ["roles", "1"]
+            },
+            "description": "Test error handling - should return 400 with message about users assigned"
+          }
+        },
+        {
+          "name": "Error - Access Without Token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          }
+        },
+        {
+          "name": "Error - Access With Invalid Token",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_here",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          }
+        },
+        {
+          "name": "Error - Non-Admin Access",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": ["{{base_url}}"],
+              "path": ["roles"]
+            },
+            "description": "Test authorization - non-admin user should get 403 Forbidden"
+          }
+        }
+      ],
+      "description": "Error case testing for proper error handling"
+    }
+  ]
+}

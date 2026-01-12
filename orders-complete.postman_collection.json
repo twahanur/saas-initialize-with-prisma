@@ -1,0 +1,753 @@
+{
+	"info": {
+		"name": "Orders - Optilux CRM Backend API",
+		"description": "Complete order management and analytics endpoints\n\n## Features:\n- Create orders (products & packages)\n- List orders with filters & pagination\n- View order details\n- Update & delete orders\n- Agent statistics & rankings\n- Customer order history & analytics\n- Top sellers reports (daily/weekly/monthly)\n\n## Permissions Required:\n- **orders.create**: Create orders (AGENT, ADMIN)\n- **orders.view**: View all orders (ADMIN)\n- **orders.view.own**: View own orders (AGENT, ADMIN)\n- **orders.update**: Update orders (AGENT, ADMIN)\n- **orders.delete**: Delete orders (ADMIN)\n\n## Order Types:\n1. **Product Orders**: Direct product purchases with quantity\n2. **Package Orders**: Pre-configured product bundles",
+		"_postman_id": "optilux-crm-orders-complete",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Create Orders",
+			"item": [
+				{
+					"name": "Create Product Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.id) {",
+									"        pm.environment.set('order_id', jsonData.data.id);",
+									"        console.log('✅ Order created with ID:', jsonData.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"orderType\": \"PRODUCT\",\n  \"productId\": 1,\n  \"quantity\": 5,\n  \"unitPrice\": 1500.00,\n  \"discount\": 100.00,\n  \"totalPrice\": 7400.00,\n  \"paymentMethod\": \"CASH\",\n  \"paymentStatus\": \"PAID\",\n  \"orderStatus\": \"CONFIRMED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a new product-based order.\n\n**Required Permission:** `orders.create`\n\n**Request Body:**\n- `customerId` (required): Customer ID\n- `orderType` (required): \"PRODUCT\"\n- `productId` (required): Product ID\n- `quantity` (required): Order quantity\n- `unitPrice` (required): Price per unit\n- `discount` (optional): Discount amount\n- `totalPrice` (required): Total amount\n- `paymentMethod` (required): CASH, CARD, MOBILE_BANKING, BANK_TRANSFER\n- `paymentStatus` (required): PENDING, PAID, FAILED\n- `orderStatus` (optional): PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED\n\n**Features:**\n- Automatically calculates agent commission\n- Updates product stock levels\n- Validates stock availability\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"orderType\": \"PRODUCT\",\n    \"totalPrice\": 7400.00,\n    \"commissionAmount\": 370.00,\n    \"orderDate\": \"2025-11-11T10:00:00.000Z\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Package Order",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"orderType\": \"PACKAGE\",\n  \"packageId\": 1,\n  \"quantity\": 2,\n  \"unitPrice\": 5000.00,\n  \"discount\": 500.00,\n  \"totalPrice\": 9500.00,\n  \"paymentMethod\": \"MOBILE_BANKING\",\n  \"paymentStatus\": \"PAID\",\n  \"orderStatus\": \"CONFIRMED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a new package-based order.\n\n**Required Permission:** `orders.create`\n\n**Request Body:**\n- `customerId` (required): Customer ID\n- `orderType` (required): \"PACKAGE\"\n- `packageId` (required): Package ID\n- `quantity` (required): Order quantity\n- `unitPrice` (required): Package price\n- `discount` (optional): Discount amount\n- `totalPrice` (required): Total amount\n- `paymentMethod` (required): CASH, CARD, MOBILE_BANKING, BANK_TRANSFER\n- `paymentStatus` (required): PENDING, PAID, FAILED\n- `orderStatus` (optional): PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Credit Card Payment",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 2,\n  \"orderType\": \"PRODUCT\",\n  \"productId\": 2,\n  \"quantity\": 3,\n  \"unitPrice\": 2000.00,\n  \"discount\": 0,\n  \"totalPrice\": 6000.00,\n  \"paymentMethod\": \"CARD\",\n  \"paymentStatus\": \"PAID\",\n  \"orderStatus\": \"CONFIRMED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Example order with credit card payment method"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Pending Payment",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 3,\n  \"orderType\": \"PRODUCT\",\n  \"productId\": 3,\n  \"quantity\": 1,\n  \"unitPrice\": 3500.00,\n  \"discount\": 0,\n  \"totalPrice\": 3500.00,\n  \"paymentMethod\": \"BANK_TRANSFER\",\n  \"paymentStatus\": \"PENDING\",\n  \"orderStatus\": \"PENDING\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Example order with pending payment status"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "List & Filter Orders",
+			"item": [
+				{
+					"name": "Get All Orders (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Get all orders in the system.\n\n**Required Permission:** `orders.view` (ADMIN)\n\n**Query Parameters:**\n- `page` (optional, default=1): Page number\n- `limit` (optional, default=10): Items per page\n- `customerId` (optional): Filter by customer\n- `agentId` (optional): Filter by agent\n- `orderStatus` (optional): Filter by status\n- `paymentStatus` (optional): Filter by payment\n- `startDate` (optional): Start date filter\n- `endDate` (optional): End date filter\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"orders\": [...],\n    \"pagination\": {\n      \"total\": 100,\n      \"page\": 1,\n      \"limit\": 10,\n      \"totalPages\": 10\n    }\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Orders (Agent)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/my",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "my"]
+						},
+						"description": "Get orders created by the authenticated agent.\n\n**Required Permission:** `orders.view.own`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Orders with Pagination",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?page=2&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get orders with custom pagination settings"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Customer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?customerId={{customer_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "customerId",
+									"value": "{{customer_id}}"
+								}
+							]
+						},
+						"description": "Get all orders for a specific customer"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Agent",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?agentId={{agent_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "agentId",
+									"value": "{{agent_id}}"
+								}
+							]
+						},
+						"description": "Get all orders created by a specific agent"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Order Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?orderStatus=CONFIRMED",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "orderStatus",
+									"value": "CONFIRMED",
+									"description": "PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED"
+								}
+							]
+						},
+						"description": "Filter orders by order status"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Payment Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?paymentStatus=PAID",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "paymentStatus",
+									"value": "PAID",
+									"description": "PENDING, PAID, FAILED"
+								}
+							]
+						},
+						"description": "Filter orders by payment status"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Date Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?startDate=2025-01-01&endDate=2025-12-31",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2025-01-01",
+									"description": "YYYY-MM-DD format"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-12-31",
+									"description": "YYYY-MM-DD format"
+								}
+							]
+						},
+						"description": "Get orders within a specific date range"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Order Details & Updates",
+			"item": [
+				{
+					"name": "Get Order by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Get detailed information about a specific order.\n\n**Required Permission:** `orders.view.own` or `orders.view`\n\n**Response includes:**\n- Order details\n- Customer information\n- Agent information\n- Product/Package details\n- Commission information"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderStatus\": \"SHIPPED\",\n  \"paymentStatus\": \"PAID\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Update order information.\n\n**Required Permission:** `orders.update`\n\n**Request Body (all optional):**\n- `orderStatus`: PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED\n- `paymentStatus`: PENDING, PAID, FAILED\n- `discount`: Updated discount amount\n- `totalPrice`: Updated total price"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Status - Delivered",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderStatus\": \"DELIVERED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Mark order as delivered"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderStatus\": \"CANCELLED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Cancel an order"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Order (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Permanently delete an order.\n\n**Required Permission:** `orders.delete` (ADMIN only)\n\n**Warning:** This action cannot be undone."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Agent Analytics",
+			"item": [
+				{
+					"name": "Get My Order Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/stats/my",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "stats", "my"]
+						},
+						"description": "Get comprehensive statistics for authenticated agent's orders.\n\n**Required Permission:** `orders.view.own`\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"totalOrders\": 150,\n    \"totalRevenue\": 450000.00,\n    \"totalCommission\": 22500.00,\n    \"averageOrderValue\": 3000.00,\n    \"ordersByStatus\": {\n      \"PENDING\": 5,\n      \"CONFIRMED\": 20,\n      \"SHIPPED\": 15,\n      \"DELIVERED\": 100,\n      \"CANCELLED\": 10\n    },\n    \"ordersByPaymentStatus\": {\n      \"PENDING\": 5,\n      \"PAID\": 140,\n      \"FAILED\": 5\n    },\n    \"recentOrders\": [...]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Agent Orders",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?agentId={{agent_id}}&page=1&limit=50",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "agentId",
+									"value": "{{agent_id}}"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get all orders for a specific agent with pagination"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Top Sellers Rankings",
+			"item": [
+				{
+					"name": "Get Top Sellers - Daily",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/top-sellers?period=daily&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "top-sellers"],
+							"query": [
+								{
+									"key": "period",
+									"value": "daily",
+									"description": "daily, weekly, monthly"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Number of top sellers to return"
+								}
+							]
+						},
+						"description": "Get top sellers for today (00:00 - 23:59).\n\n**Required Permission:** `orders.view` (ADMIN)\n\n**Query Parameters:**\n- `period` (required): \"daily\", \"weekly\", or \"monthly\"\n- `limit` (optional, default=10): Number of top sellers\n- `date` (optional): Specific date (YYYY-MM-DD)\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"period\": \"daily\",\n    \"startDate\": \"2025-11-11T00:00:00.000Z\",\n    \"endDate\": \"2025-11-11T23:59:59.999Z\",\n    \"topSellers\": [\n      {\n        \"rank\": 1,\n        \"agent\": {\n          \"id\": 5,\n          \"name\": \"John Smith\",\n          \"email\": \"john@example.com\"\n        },\n        \"totalOrders\": 25,\n        \"totalRevenue\": 125000.00,\n        \"totalCommission\": 6250.00,\n        \"totalQuantity\": 100,\n        \"averageOrderValue\": 5000.00\n      }\n    ]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Top Sellers - Weekly",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/top-sellers?period=weekly&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "top-sellers"],
+							"query": [
+								{
+									"key": "period",
+									"value": "weekly"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get top sellers for the last 7 days"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Top Sellers - Monthly",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/top-sellers?period=monthly&limit=15",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "top-sellers"],
+							"query": [
+								{
+									"key": "period",
+									"value": "monthly"
+								},
+								{
+									"key": "limit",
+									"value": "15"
+								}
+							]
+						},
+						"description": "Get top sellers for the current month"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Top Sellers - Specific Date",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/top-sellers?period=daily&date=2025-10-15&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "top-sellers"],
+							"query": [
+								{
+									"key": "period",
+									"value": "daily"
+								},
+								{
+									"key": "date",
+									"value": "2025-10-15",
+									"description": "YYYY-MM-DD format"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get top sellers for a specific date"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Customer Order History",
+			"item": [
+				{
+					"name": "Get Customer Orders",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/customer/{{customer_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "customer", "{{customer_id}}"]
+						},
+						"description": "Get all orders for a specific customer.\n\n**Required Permission:** `orders.view`\n\n**Query Parameters:**\n- `page` (optional, default=1): Page number\n- `limit` (optional, default=10): Items per page"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Order Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/customer/{{customer_id}}/summary",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "customer", "{{customer_id}}", "summary"]
+						},
+						"description": "Get comprehensive order summary for a customer.\n\n**Required Permission:** `orders.view`\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"customer\": {\n      \"id\": 1,\n      \"name\": \"John Doe\",\n      \"email\": \"john@example.com\"\n    },\n    \"statistics\": {\n      \"totalOrders\": 25,\n      \"totalSpent\": 125000.00,\n      \"averageOrderValue\": 5000.00,\n      \"lastOrderDate\": \"2025-11-11T10:00:00.000Z\"\n    },\n    \"topProducts\": [\n      {\n        \"productId\": 5,\n        \"productName\": \"Product A\",\n        \"totalQuantity\": 50,\n        \"totalSpent\": 50000.00\n      }\n    ],\n    \"monthlyBreakdown\": [\n      {\n        \"month\": \"2025-11\",\n        \"orderCount\": 5,\n        \"totalSpent\": 25000.00\n      }\n    ]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Orders with Pagination",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/customer/{{customer_id}}?page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "customer", "{{customer_id}}"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get customer orders with custom pagination"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Cases",
+			"item": [
+				{
+					"name": "Create Order - Missing Required Field",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"orderType\": \"PRODUCT\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test validation error when required fields are missing"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Invalid Order Type",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"orderType\": \"INVALID_TYPE\",\n  \"productId\": 1,\n  \"quantity\": 1,\n  \"unitPrice\": 1000,\n  \"totalPrice\": 1000,\n  \"paymentMethod\": \"CASH\",\n  \"paymentStatus\": \"PAID\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test validation error for invalid order type"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order - Invalid Customer",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 99999,\n  \"orderType\": \"PRODUCT\",\n  \"productId\": 1,\n  \"quantity\": 1,\n  \"unitPrice\": 1000,\n  \"totalPrice\": 1000,\n  \"paymentMethod\": \"CASH\",\n  \"paymentStatus\": \"PAID\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test 404 error when customer doesn't exist"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order - Invalid ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/99999",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "99999"]
+						},
+						"description": "Test 404 error when order doesn't exist"
+					},
+					"response": []
+				},
+				{
+					"name": "Top Sellers - Invalid Period",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/top-sellers?period=yearly",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "top-sellers"],
+							"query": [
+								{
+									"key": "period",
+									"value": "yearly",
+									"description": "Invalid period (only daily, weekly, monthly allowed)"
+								}
+							]
+						},
+						"description": "Test validation error for invalid period parameter"
+					},
+					"response": []
+				},
+				{
+					"name": "Unauthorized Access",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Test 401 error when not authenticated"
+					},
+					"response": []
+				},
+				{
+					"name": "Insufficient Permissions",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "{{order_id}}"]
+						},
+						"description": "Test 403 error when agent tries to delete order (ADMIN only)"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

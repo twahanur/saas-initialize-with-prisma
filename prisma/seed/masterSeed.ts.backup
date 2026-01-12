@@ -1,0 +1,657 @@
+import { PrismaClient } from "@prisma/client";
+const bcrypt = require("bcryptjs");
+import { faker } from "@faker-js/faker";
+import { RBACUtils, ROLE_TEMPLATES } from "./rbacUtils";
+
+const prisma = new PrismaClient();
+const rbacUtils = new RBACUtils(prisma);
+
+// Configuration
+const TOTAL_CUSTOMERS = 800;
+const MIN_ORDERS = 200;
+const MAX_ORDERS = 500;
+const GROUPS_PER_LEADER = 3;
+const AGENTS_PER_GROUP = 2;
+const NUM_LEADERS = 3;
+
+// Super Admin Configuration
+const SUPER_ADMIN = {
+  email: "superadmin@optilux.com",
+  password: "Password@123",
+  name: "Super Administrator",
+  userId: "SUPER-ADMIN-001",
+};
+
+const STANDARD_PASSWORD = "Password@123";
+
+async function createRBACSystem() {
+  console.log("📋 Setting up RBAC system...");
+
+  try {
+    await rbacUtils.upsertPermissions();
+    await rbacUtils.setupSystemRBAC();
+    console.log("✅ RBAC system setup completed\n");
+  } catch (error) {
+    console.error("❌ RBAC setup failed:", error);
+    throw error;
+  }
+}
+
+  // Create organization admin
+  const adminEmail = orgData.email;
+  let admin = await prisma.user.findUnique({
+    where: {
+      organizationId_email: {
+        organizationId,
+        email: adminEmail,
+      },
+    },
+  });
+
+  if (!admin) {
+    admin = await prisma.user.create({
+      data: {
+        email: orgData.email,
+        name: orgData.ownerName,
+        password: hashedPassword,
+        userId: `${orgData.slug.toUpperCase()}-ADMIN`,
+        phone: orgData.phone,
+        is_active: true,
+        email_verified: true,
+        is_approved: true,
+        organizationId,
+      },
+    });
+    console.log(`✓ Created admin: ${admin.name}`);
+  } else {
+    console.log(`Admin ${admin.name} already exists, skipping...`);
+  }
+  users.push(admin);
+
+  // Assign admin role
+  const adminRole = await rbacUtils.getRoleByName("ADMIN", organizationId);
+  if (adminRole) {
+    await rbacUtils.assignRoleToUser(admin.id, adminRole.id);
+  }
+
+  // Create team leaders
+  for (let i = 1; i <= 3; i++) {
+    const leaderEmail = `leader${i}@${orgData.slug}.com`;
+    let teamLeader = await prisma.user.findUnique({
+      where: {
+        organizationId_email: {
+          organizationId,
+          email: leaderEmail,
+        },
+      },
+    });
+
+    if (!teamLeader) {
+      teamLeader = await prisma.user.create({
+        data: {
+          email: leaderEmail,
+          name: `Team Leader ${i}`,
+          password: hashedPassword,
+          userId: `${orgData.slug.toUpperCase()}-LEADER-${i}`,
+          phone: `+88017${String(organizationId).padStart(2, "0")}${String(i).padStart(2, "0")}001`,
+          is_active: true,
+          email_verified: true,
+          is_approved: true,
+          organizationId,
+        },
+      });
+      console.log(`✓ Created team leader: ${teamLeader.name}`);
+    } else {
+      console.log(`Team leader ${teamLeader.name} already exists, skipping...`);
+    }
+    users.push(teamLeader);
+
+    const teamLeaderRole = await rbacUtils.getRoleByName(
+      "TEAM_LEADER",
+      organizationId,
+    );
+    if (teamLeaderRole) {
+      await rbacUtils.assignRoleToUser(teamLeader.id, teamLeaderRole.id);
+    }
+  }
+
+  // Create agents
+  for (let i = 1; i <= 10; i++) {
+    const agentEmail = `agent${i}@${orgData.slug}.com`;
+    let agent = await prisma.user.findUnique({
+      where: {
+        organizationId_email: {
+          organizationId,
+          email: agentEmail,
+        },
+      },
+    });
+
+    if (!agent) {
+      agent = await prisma.user.create({
+        data: {
+          email: agentEmail,
+          name: `Agent ${i}`,
+          password: hashedPassword,
+          userId: `${orgData.slug.toUpperCase()}-AGENT-${i}`,
+          phone: `+88017${String(organizationId).padStart(2, "0")}${String(i + 10).padStart(2, "0")}001`,
+          is_active: true,
+          email_verified: true,
+          is_approved: true,
+          organizationId,
+        },
+      });
+      console.log(`✓ Created agent: ${agent.name}`);
+    } else {
+      console.log(`Agent ${agent.name} already exists, skipping...`);
+    }
+    users.push(agent);
+
+    const agentRole = await rbacUtils.getRoleByName("AGENT", organizationId);
+    if (agentRole) {
+      await rbacUtils.assignRoleToUser(agent.id, agentRole.id);
+    }
+  }
+
+  console.log(`✅ Created ${users.length} users for ${orgData.name}`);
+  return users;
+}
+
+async function createTeamStructure(
+  organizationId: number,
+): Promise<{ groups: any[] }> {
+  console.log(
+    `🔥 Creating team structure for organization ${organizationId}...`,
+  );
+
+  const groups = [];
+
+  const teamLeaderRole = await rbacUtils.getRoleByName(
+    "TEAM_LEADER",
+    organizationId,
+  );
+  const agentRole = await rbacUtils.getRoleByName("AGENT", organizationId);
+
+  const teamLeaders = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: {
+        some: {
+          roleId: teamLeaderRole?.id,
+        },
+      },
+    },
+  });
+
+  let agents = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: {
+        some: {
+          roleId: agentRole?.id,
+        },
+      },
+    },
+  });
+
+  let agentIndex = 0;
+
+  for (const leader of teamLeaders) {
+    for (let groupNum = 1; groupNum <= GROUPS_PER_LEADER; groupNum++) {
+      const groupName = `Team ${leader.name} - Group ${groupNum}`;
+      let group = await prisma.leaderGroup.findUnique({
+        where: {
+          organizationId_leaderId_name: {
+            organizationId,
+            leaderId: leader.id,
+            name: groupName,
+          },
+        },
+      });
+
+      if (!group) {
+        group = await prisma.leaderGroup.create({
+          data: {
+            name: groupName,
+            organizationId,
+            leaderId: leader.id,
+            isActive: true,
+          },
+        });
+        console.log(`✓ Created group: ${group.name}`);
+      } else {
+        console.log(`Group ${group.name} already exists, skipping...`);
+      }
+
+      for (
+        let agentNum = 0;
+        agentNum < AGENTS_PER_GROUP && agentIndex < agents.length;
+        agentNum++
+      ) {
+        const existingMember = await prisma.teamMember.findUnique({
+          where: {
+            organizationId_agentId: {
+              organizationId,
+              agentId: agents[agentIndex].id,
+            },
+          },
+        });
+
+        if (!existingMember) {
+          await prisma.teamMember.create({
+            data: {
+              organizationId,
+              leaderId: leader.id,
+              agentId: agents[agentIndex].id,
+              groupId: group.id,
+              assignedBy: leader.id,
+            },
+          });
+          console.log(
+            `  ✓ Assigned agent ${agents[agentIndex].name} to group ${group.name}`,
+          );
+        } else {
+          console.log(
+            `  Agent ${agents[agentIndex].name} already assigned, skipping...`,
+          );
+        }
+        agentIndex++;
+      }
+
+      groups.push(group);
+    }
+  }
+
+  console.log(`✅ Created ${groups.length} groups`);
+  return { groups };
+}
+
+async function createProductsAndCategories(organizationId: number) {
+  console.log(`📦 Creating products for organization ${organizationId}...`);
+
+  const categories = [];
+  const products = [];
+
+  const categoryNames = [
+    "Electronics",
+    "Clothing",
+    "Home & Garden",
+    "Sports",
+    "Books",
+  ];
+
+  for (const categoryName of categoryNames) {
+    const categorySlug = categoryName
+      .toLowerCase()
+      .replace(" & ", "-")
+      .replace(" ", "-");
+    let category = await prisma.category.findUnique({
+      where: {
+        organizationId_slug: {
+          organizationId,
+          slug: categorySlug,
+        },
+      },
+    });
+
+    if (!category) {
+      category = await prisma.category.create({
+        data: {
+          name: categoryName,
+          organizationId,
+          slug: categorySlug,
+        },
+      });
+      console.log(`✓ Created category: ${category.name}`);
+    } else {
+      console.log(`Category ${category.name} already exists, skipping...`);
+    }
+    categories.push(category);
+
+    // Create subcategories and products
+    for (let i = 1; i <= 3; i++) {
+      const subcategorySlug = `${categorySlug}-sub-${i}`;
+      let subcategory = await prisma.subCategory.findUnique({
+        where: {
+          organizationId_slug: {
+            organizationId,
+            slug: subcategorySlug,
+          },
+        },
+      });
+
+      if (!subcategory) {
+        subcategory = await prisma.subCategory.create({
+          data: {
+            name: `${categoryName} Sub ${i}`,
+            categoryId: category.id,
+            organizationId,
+            slug: subcategorySlug,
+          },
+        });
+        console.log(`  ✓ Created subcategory: ${subcategory.name}`);
+      } else {
+        console.log(
+          `  Subcategory ${subcategory.name} already exists, skipping...`,
+        );
+      }
+
+      for (let j = 1; j <= 5; j++) {
+        const productSku = `${categoryName.substring(0, 3).toUpperCase()}${i}${j}${organizationId}`;
+        let product = await prisma.product.findUnique({
+          where: {
+            organizationId_sku: {
+              organizationId,
+              sku: productSku,
+            },
+          },
+        });
+
+        if (!product) {
+          product = await prisma.product.create({
+            data: {
+              name: `${subcategory.name} Product ${j}`,
+              sku: productSku,
+              organizationId,
+              price: faker.number.float({ min: 10, max: 1000 }),
+              stock: faker.number.int({ min: 10, max: 100 }),
+              is_active: true,
+              subCategoryId: subcategory.id,
+            },
+          });
+          console.log(`    ✓ Created product: ${product.name}`);
+        } else {
+          console.log(
+            `    Product ${product.name} already exists, skipping...`,
+          );
+        }
+        products.push(product);
+      }
+    }
+  }
+
+  console.log(
+    `✅ Created ${categories.length} categories and ${products.length} products`,
+  );
+  return { categories, products };
+}
+
+async function createCustomers(organizationId: number, groups: any[]) {
+  console.log(
+    `🛒 Creating ${CUSTOMERS_PER_ORG} customers for organization ${organizationId}...`,
+  );
+
+  const customers = [];
+
+  // Create a main batch for all customer assignments
+  const teamLeaderRole = await rbacUtils.getRoleByName(
+    "TEAM_LEADER",
+    organizationId,
+  );
+  const teamLeaders = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: {
+        some: {
+          roleId: teamLeaderRole?.id,
+        },
+      },
+    },
+  });
+
+  // Create one batch per team leader
+  const batches = [];
+  for (const leader of teamLeaders) {
+    const batch = await prisma.leaderBatch.create({
+      data: {
+        organizationId,
+        leaderId: leader.id,
+        createdBy: leader.id,
+        status: "IN_PROGRESS",
+      },
+    });
+    batches.push(batch);
+  }
+
+  for (let i = 1; i <= CUSTOMERS_PER_ORG; i++) {
+    const customer = await prisma.customer.create({
+      data: {
+        name: faker.person.fullName(),
+        phone: faker.phone.number(),
+        email: faker.internet.email().toLowerCase(),
+        organizationId,
+        customerId: `CUST-${organizationId}-${i.toString().padStart(4, "0")}`,
+      },
+    });
+
+    // Assign customer to a random batch and leader
+    const randomBatch = batches[Math.floor(Math.random() * batches.length)];
+
+    await prisma.agentCustomerAssignment.create({
+      data: {
+        customerId: customer.id,
+        agentId: randomBatch.leaderId,
+        batchId: randomBatch.id,
+        organizationId,
+        assignedAt: new Date(),
+      },
+    });
+
+    customers.push(customer);
+
+    if (i % 100 === 0) {
+      console.log(`Created ${i} customers...`);
+    }
+  }
+
+  console.log(`✅ Created ${customers.length} customers with assignments`);
+  return customers;
+}
+
+async function createOrders(
+  organizationId: number,
+  customers: any[],
+  products: any[],
+) {
+  console.log(`🛍️ Creating orders for organization ${organizationId}...`);
+
+  const orderCount = faker.number.int({
+    min: MIN_ORDERS_PER_ORG,
+    max: MAX_ORDERS_PER_ORG,
+  });
+  const orders = [];
+
+  // Get agents for this organization
+  const agents = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: {
+        some: {
+          role: {
+            name: "AGENT",
+          },
+        },
+      },
+    },
+  });
+
+  for (let i = 1; i <= orderCount; i++) {
+    const randomCustomer =
+      customers[Math.floor(Math.random() * customers.length)];
+    const randomProduct = products[Math.floor(Math.random() * products.length)];
+    const randomAgent = agents[Math.floor(Math.random() * agents.length)];
+    const quantity = faker.number.int({ min: 1, max: 5 });
+
+    const commissionRate = faker.number.float({ min: 2, max: 10 });
+    const totalAmount = Number(randomProduct.price) * quantity;
+    const commission = totalAmount * (commissionRate / 100);
+
+    const order = await prisma.order.create({
+      data: {
+        customerId: randomCustomer.id,
+        organizationId,
+        agentId: randomAgent.id,
+        productId: randomProduct.id,
+        quantity,
+        totalAmount,
+        commissionRate,
+        commission,
+        shipping_address_street: faker.location.streetAddress(),
+        shipping_address_city: faker.location.city(),
+      },
+    });
+
+    orders.push(order);
+
+    if (i % 50 === 0) {
+      console.log(`Created ${i} orders...`);
+    }
+  }
+
+  console.log(`✅ Created ${orders.length} orders`);
+  return orders;
+}
+
+async function runModularSeeds() {
+  console.log("🔧 Running Additional Module Seeds...\n");
+
+  const modulesToSeed = [
+    { name: "Attendances", file: "./seedAttendances" },
+    { name: "Order Management", file: "./seedOrderManagement" },
+    { name: "Couriers", file: "./seedCouriers" },
+    { name: "Addresses", file: "./seedAddresses" },
+    { name: "Packages", file: "./seedPackages" },
+    { name: "Notifications", file: "./seedNotifications" },
+    { name: "Customer Reminders", file: "./seedReminders" },
+    { name: "Complains", file: "./seedComplains" },
+    { name: "Audit Logs", file: "./seedAuditLogs" },
+  ];
+
+  for (const module of modulesToSeed) {
+    try {
+      console.log(`📋 Seeding ${module.name}...`);
+      const { default: seedFunction } = await import(module.file);
+      await seedFunction();
+      console.log(`✅ ${module.name} seeding completed\n`);
+    } catch (error) {
+      console.error(`❌ ${module.name} seeding failed:`, error);
+      // Continue with other modules even if one fails
+    }
+  }
+}
+
+async function displayFinalStats() {
+  console.log("\n📊 Final Database Statistics:");
+  console.log("=".repeat(50));
+
+  const stats = {
+    organizations: await prisma.organization.count(),
+    users: await prisma.user.count(),
+    roles: await prisma.role.count(),
+    permissions: await prisma.permission.count(),
+    customers: await prisma.customer.count(),
+    products: await prisma.product.count(),
+    categories: await prisma.category.count(),
+    orders: await prisma.order.count(),
+    packages: await prisma.package.count(),
+    leaderGroups: await prisma.leaderGroup.count(),
+    teamMembers: await prisma.teamMember.count(),
+    agentAssignments: await prisma.agentCustomerAssignment.count(),
+    attendances: await prisma.attendance.count(),
+    addresses: await prisma.address.count(),
+    notifications: await prisma.notification.count(),
+    reminders: await prisma.customerReminder.count(),
+    complains: await prisma.complain.count(),
+    auditLogs: await prisma.auditLog.count(),
+  };
+
+  console.log(`🏢 Organizations: ${stats.organizations}`);
+  console.log(`👥 Users: ${stats.users}`);
+  console.log(`🔑 Roles: ${stats.roles}`);
+  console.log(`🔐 Permissions: ${stats.permissions}`);
+  console.log(`🛒 Customers: ${stats.customers}`);
+  console.log(`📦 Products: ${stats.products}`);
+  console.log(`🏷️ Categories: ${stats.categories}`);
+  console.log(`🛍️ Orders: ${stats.orders}`);
+  console.log(`📦 Packages: ${stats.packages}`);
+  console.log(`🔥 Leader Groups: ${stats.leaderGroups}`);
+  console.log(`👥 Team Members: ${stats.teamMembers}`);
+  console.log(`📋 Agent Assignments: ${stats.agentAssignments}`);
+  console.log(`⏰ Attendances: ${stats.attendances}`);
+  console.log(`📍 Addresses: ${stats.addresses}`);
+  console.log(`🔔 Notifications: ${stats.notifications}`);
+  console.log(`⏰ Customer Reminders: ${stats.reminders}`);
+  console.log(`📋 Complains: ${stats.complains}`);
+  console.log(`📝 Audit Logs: ${stats.auditLogs}`);
+}
+
+async function main() {
+  try {
+    console.log("🚀 Starting COMPLETE DATABASE SEEDING...\n");
+    const startTime = Date.now();
+
+    // Step 1: RBAC System
+    await createRBACSystem();
+
+    // Step 2: Super Admin
+    await createSuperAdmin();
+
+    // Step 3: Organizations
+    const organizations = await createOrganizations();
+
+    // Step 4: Process each organization
+    for (const org of organizations) {
+      console.log(`\n🏢 Processing Organization: ${org.name}`);
+      console.log("=".repeat(40));
+
+      // Create users
+      await createOrganizationUsers(
+        org.id,
+        ORGANIZATIONS.find((o) => o.slug === org.slug),
+      );
+
+      // Create team structure
+      const { groups } = await createTeamStructure(org.id);
+
+      // Create products
+      const { products } = await createProductsAndCategories(org.id);
+
+      // Create customers
+      const customers = await createCustomers(org.id, groups);
+
+      // Create orders
+      await createOrders(org.id, customers, products);
+
+      console.log(`✅ Completed processing for ${org.name}\n`);
+    }
+
+    // Step 5: Run Additional Module Seeds
+    await runModularSeeds();
+
+    // Final statistics
+    await displayFinalStats();
+
+    const endTime = Date.now();
+    const duration = Math.round((endTime - startTime) / 1000);
+
+    console.log("\n" + "=".repeat(60));
+    console.log("🎉 COMPLETE DATABASE SEEDING FINISHED!");
+    console.log("=".repeat(60));
+    console.log(`⏱️ Total time: ${duration} seconds`);
+    console.log("🚀 Your complete CRM system is ready with all modules!");
+    console.log("📊 Database contains comprehensive data for all features!");
+  } catch (error) {
+    console.error("\n❌ Master seeding failed:", error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Export for use in other scripts
+export default main;
+
+// Run if called directly
+if (require.main === module) {
+  main();
+}

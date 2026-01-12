@@ -1,0 +1,268 @@
+import { PrismaClient } from '@prisma/client';
+import { faker } from '@faker-js/faker';
+
+const prisma = new PrismaClient();
+
+// Configuration
+const ALLOW_PROD = process.env.ALLOW_SEED_PACKAGES_IN_PROD === 'true';
+const SEED_RESET = process.env.SEED_RESET === 'true';
+const PACKAGE_COUNT = 20; // Default number of packages to create
+
+// Helper functions
+function getRandomElement<T>(array: T[]): T {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function getRandomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function makeSKU(index: number): string {
+  return `PKG-${Date.now()}-${index}`;
+}
+
+const packageTemplates = [
+  {
+    namePrefix: 'Starter',
+    description: 'Perfect for getting started',
+    minProducts: 2,
+    maxProducts: 4,
+    discount: 10,
+  },
+  {
+    namePrefix: 'Professional',
+    description: 'For professional needs',
+    minProducts: 4,
+    maxProducts: 6,
+    discount: 15,
+  },
+  {
+    namePrefix: 'Premium',
+    description: 'Premium quality selection',
+    minProducts: 6,
+    maxProducts: 8,
+    discount: 20,
+  },
+];
+
+const packageCategories = ['Electronics', 'Fashion', 'Home', 'Beauty', 'Sports'];
+
+async function seedPackages() {
+  console.log("🎁 Starting package seeding...");
+
+  // Environment guard
+  if (process.env.NODE_ENV === "production" && !ALLOW_PROD) {
+    console.error("❌ Refusing to seed packages in production environment.");
+    console.error(
+      "   Set ALLOW_SEED_PACKAGES_IN_PROD=true to override (use with caution).",
+    );
+    process.exit(1);
+  }
+
+  try {
+    // Check for existing packages
+    const existingCount = await prisma.package.count();
+    console.log(`📦 Found ${existingCount} existing packages`);
+
+    // Get organizations
+    const organizations = await prisma.organization.findMany({
+      where: { isActive: true },
+    });
+
+    if (organizations.length === 0) {
+      console.log('No organizations found for packages seeding');
+      return;
+    }
+
+    if (SEED_RESET && existingCount > 0) {
+      console.log("🗑️  Deleting existing packages...");
+      await prisma.packageItem.deleteMany();
+      await prisma.package.deleteMany();
+      console.log("✅ Existing packages deleted");
+    }
+
+    // Get all active products for package creation
+    const products = await prisma.product.findMany({
+      where: {
+        is_active: true,
+        status: "ACTIVE",
+        stock: { gt: 10 }, // Only use products with sufficient stock
+      },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+      },
+      take: 50, // Limit to prevent using all products
+    });
+
+    if (products.length < 4) {
+      console.error("❌ Not enough products found for package creation.");
+      console.error("   Run seedProducts first: pnpm run seed:products");
+      process.exit(1);
+    }
+
+    console.log(`📦 Using ${products.length} products for package creation`);
+    console.log(`🎯 Creating ${PACKAGE_COUNT} packages...`);
+
+    let totalPackages = 0;
+    let totalPackageItems = 0;
+
+    for (const org of organizations) {
+      console.log(`Creating packages for ${org.name}...`);
+
+      for (let i = 1; i <= PACKAGE_COUNT; i++) {
+        const template = getRandomElement(packageTemplates);
+        const category = getRandomElement(packageCategories);
+        const numProducts = getRandomInt(
+          template.minProducts,
+          template.maxProducts,
+        );
+
+        // Select random products for this package
+        const shuffled = [...products].sort(() => Math.random() - 0.5);
+        const selectedProducts = shuffled.slice(0, numProducts);
+
+        // Calculate total price
+        let totalPrice = 0;
+        const items = selectedProducts.map((product) => {
+          const quantity = getRandomInt(1, 2); // 1 or 2 units per product
+          const itemTotal = Number(product.price) * quantity;
+          totalPrice += itemTotal;
+
+          return {
+            productId: product.id,
+            quantity,
+          };
+        });
+
+        // Calculate discount price
+        const discountPercent = template.discount;
+        const discountAmount = (totalPrice * discountPercent) / 100;
+        const discountPrice = totalPrice - discountAmount;
+
+        const savingsAmount = totalPrice - discountPrice;
+
+        // Create package name
+        const packageName = `${template.namePrefix} ${category} Package ${i}`;
+        const sku = makeSKU(i);
+
+        // Randomly set featured status (30% chance)
+        const is_featured = Math.random() < 0.3;
+
+        // Create tags
+        const tags = [
+          category,
+          template.namePrefix.toLowerCase(),
+          `${discountPercent}%-off`,
+          `${numProducts}-items`,
+        ];
+
+        const packageData = await prisma.package.create({
+          data: {
+            organizationId: org.id,
+            name: packageName,
+            description: `${template.description}. Includes ${numProducts} quality products.`,
+            sku,
+            packagePrice: totalPrice,
+            discountPrice,
+            savingsAmount,
+            savingsPercent: discountPercent,
+            is_active: true,
+            is_featured,
+            tags,
+          },
+        });
+
+        totalPackages++;
+
+        // Create package items
+        for (const item of items) {
+          await prisma.packageItem.create({
+            data: {
+              packageId: packageData.id,
+              productId: item.productId,
+              quantity: item.quantity,
+            },
+          });
+          totalPackageItems++;
+        }
+
+        if (i % 5 === 0) {
+          console.log(`  Created ${i} packages...`);
+        }
+      }
+
+      console.log(`✅ Created ${PACKAGE_COUNT} packages for ${org.name}`);
+    }
+
+    // Show statistics
+    console.log('\n📊 Package Statistics:');
+    console.log(`📦 Total Packages: ${totalPackages}`);
+    console.log(`🎁 Total Package Items: ${totalPackageItems}`);
+
+    console.log('\n📈 Packages by Organization:');
+    for (const org of organizations) {
+      const orgPackages = await prisma.package.findMany({
+        where: { organizationId: org.id },
+      });
+
+      const totalOrgPackages = orgPackages.length;
+      const featuredCount = orgPackages.filter(p => p.is_featured).length;
+      const avgPrice = orgPackages.length > 0 
+        ? orgPackages.reduce((sum, p) => sum + Number(p.packagePrice), 0) / orgPackages.length 
+        : 0;
+      const avgSavings = orgPackages.length > 0 
+        ? orgPackages.reduce((sum, p) => sum + Number(p.savingsPercent), 0) / orgPackages.length 
+        : 0;
+
+      if (totalOrgPackages > 0) {
+        console.log(`${org.name}: ${totalOrgPackages} packages`);
+        console.log(`  - Featured: ${featuredCount}`);
+        console.log(`  - Avg Price: ৳${avgPrice.toFixed(2)}`);
+        console.log(`  - Avg Savings: ${avgSavings.toFixed(1)}%`);
+      }
+    }
+
+    // Show top packages by savings
+    const topPackages = await prisma.package.findMany({
+      where: { is_active: true },
+      orderBy: { savingsPercent: 'desc' },
+      take: 5,
+      include: {
+        organization: true,
+        items: true,
+      },
+    });
+
+    console.log('\n🏆 Top Packages by Savings:');
+    topPackages.forEach((pkg, index) => {
+      console.log(`${index + 1}. ${pkg.name} (${pkg.organization?.name})`);
+      console.log(`   Savings: ${pkg.savingsPercent}% | Items: ${pkg.items.length} | Price: ৳${pkg.packagePrice}`);
+    });
+
+  } catch (error) {
+    console.error('❌ Packages seeding failed:', error);
+    throw error;
+  }
+}
+
+async function main() {
+  try {
+    await seedPackages();
+    console.log('🎉 Packages seeding completed successfully!');
+  } catch (error) {
+    console.error('💥 Packages seeding failed:', error);
+    process.exit(1);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Export for use in other scripts
+export default seedPackages;
+
+// Run if called directly
+if (require.main === module) {
+  main();
+}

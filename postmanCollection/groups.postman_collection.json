@@ -1,0 +1,345 @@
+    {
+    "info": {
+        "_postman_id": "groups-api-collection",
+        "name": "Groups API",
+        "description": "API collection for managing groups under team leaders. Allows team leaders to create groups, assign agents, promote group leaders, and distribute customers.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+        "key": "baseUrl",
+        "value": "http://localhost:3000/api/v1",
+        "type": "string"
+        },
+        {
+        "key": "token",
+        "value": "",
+        "type": "string"
+        },
+        {
+        "key": "groupId",
+        "value": "1",
+        "type": "string"
+        },
+        {
+        "key": "agentId",
+        "value": "10",
+        "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+        {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+        }
+        ]
+    },
+    "item": [
+        {
+        "name": "Group CRUD",
+        "item": [
+            {
+            "name": "Create Group",
+            "request": {
+                "method": "POST",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"name\": \"Group Alpha\",\n  \"description\": \"High-priority customers group\"\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups"]
+                },
+                "description": "Create a new group under the authenticated team leader."
+            },
+            "response": []
+            },
+            {
+            "name": "Get All Groups",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups"]
+                },
+                "description": "Get all groups for the authenticated team leader."
+            },
+            "response": []
+            },
+            {
+            "name": "Get Single Group",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}"]
+                },
+                "description": "Get details of a specific group including members and customers."
+            },
+            "response": []
+            },
+            {
+            "name": "Update Group",
+            "request": {
+                "method": "PUT",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"name\": \"Group Alpha Updated\",\n  \"description\": \"Updated description\"\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}"]
+                },
+                "description": "Update group name or description."
+            },
+            "response": []
+            },
+            {
+            "name": "Delete Group",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}"]
+                },
+                "description": "Soft-delete a group (deactivates it and removes agents from the group)."
+            },
+            "response": []
+            }
+        ],
+        "description": "CRUD operations for managing groups."
+        },
+        {
+        "name": "Group Leader Management",
+        "item": [
+            {
+            "name": "Set Group Leader",
+            "request": {
+                "method": "POST",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"agentId\": {{agentId}}\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/leader",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "leader"]
+                },
+                "description": "Promote an agent to group leader. The agent will be automatically added to the group if not already a member."
+            },
+            "response": []
+            },
+            {
+            "name": "Remove Group Leader",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/leader",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "leader"]
+                },
+                "description": "Demote the group leader to a regular member."
+            },
+            "response": []
+            }
+        ],
+        "description": "Manage group leaders - promote and demote agents."
+        },
+        {
+        "name": "Group Member Management",
+        "item": [
+            {
+            "name": "Get Unassigned Agents",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/agents/unassigned",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "agents", "unassigned"]
+                },
+                "description": "Get agents in the team who are not assigned to any group."
+            },
+            "response": []
+            },
+            {
+            "name": "Add Agents to Group",
+            "request": {
+                "method": "POST",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"agentIds\": [10, 11, 12]\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/agents",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "agents"]
+                },
+                "description": "Add multiple agents to a group."
+            },
+            "response": []
+            },
+            {
+            "name": "Remove Agents from Group",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"agentIds\": [11, 12]\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/agents",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "agents"]
+                },
+                "description": "Remove multiple agents from a group. Note: Cannot remove group leader - demote them first."
+            },
+            "response": []
+            }
+        ],
+        "description": "Manage group members - add and remove agents from groups."
+        },
+        {
+        "name": "Group Customer Assignment",
+        "item": [
+            {
+            "name": "Assign Customers to Group",
+            "request": {
+                "method": "POST",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"customerIds\": [1, 2, 3, 4, 5]\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/customers",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "customers"]
+                },
+                "description": "Assign customers from the active batch to a group."
+            },
+            "response": []
+            },
+            {
+            "name": "Remove Customers from Group",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                }
+                ],
+                "body": {
+                "mode": "raw",
+                "raw": "{\n  \"customerIds\": [4, 5]\n}"
+                },
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/customers",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "customers"]
+                },
+                "description": "Remove customers from a group."
+            },
+            "response": []
+            },
+            {
+            "name": "Get Group Customers",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/{{groupId}}/customers",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "{{groupId}}", "customers"]
+                },
+                "description": "Get all customers assigned to a group."
+            },
+            "response": []
+            },
+            {
+            "name": "Auto-Distribute Customers to Groups",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                "raw": "{{baseUrl}}/groups/customers/auto-distribute",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "customers", "auto-distribute"]
+                },
+                "description": "Automatically distribute unassigned customers evenly across all active groups using round-robin."
+            },
+            "response": []
+            }
+        ],
+        "description": "Manage customer assignments to groups."
+        }
+    ],
+    "event": [
+        {
+        "listen": "prerequest",
+        "script": {
+            "type": "text/javascript",
+            "exec": [
+            ""
+            ]
+        }
+        },
+        {
+        "listen": "test",
+        "script": {
+            "type": "text/javascript",
+            "exec": [
+            ""
+            ]
+        }
+        }
+    ]
+    }

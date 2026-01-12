@@ -1,0 +1,36 @@
+model Category {
+  id            Int           @id @default(autoincrement())
+  organizationId Int          // Tenant isolation
+  name          String
+  slug          String?       
+  description   String?
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+  
+  // Organization relation
+//   organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  subCategories SubCategory[]
+
+  @@unique([slug])
+  @@unique([name])
+}
+
+model SubCategory {
+  id             Int          @id @default(autoincrement())
+  organizationId Int          // Tenant isolation
+  name           String
+  slug           String?      
+  description    String?
+  categoryId     Int
+  created_at     DateTime     @default(now())
+  updated_at     DateTime     @updatedAt
+  
+  // Organization relation
+  // organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  products       Product[]
+  category       Category     @relation(fields: [categoryId], references: [id])
+
+  @@unique([slug])
+}

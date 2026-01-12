@@ -1,0 +1,326 @@
+{
+	"info": {
+		"_postman_id": "notifications-collection-2025",
+		"name": "Notifications API",
+		"description": "Complete notification system endpoints - in-app notifications, WebSocket real-time delivery, and Web Push notifications.\n\n**Features:**\n- View and manage notifications\n- Mark as read/unread\n- Push notification subscription\n- Real-time WebSocket updates\n\n**Authentication:** All endpoints require authentication.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Get Notifications",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications?limit=50&offset=0",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications"],
+					"query": [
+						{
+							"key": "limit",
+							"value": "50",
+							"description": "Number of notifications to return (default: 50)"
+						},
+						{
+							"key": "offset",
+							"value": "0",
+							"description": "Pagination offset (default: 0)"
+						},
+						{
+							"key": "unreadOnly",
+							"value": "true",
+							"description": "Show only unread notifications",
+							"disabled": true
+						},
+						{
+							"key": "type",
+							"value": "ORDER_PLACED",
+							"description": "Filter by notification type",
+							"disabled": true
+						}
+					]
+				},
+				"description": "Get user's notifications with pagination and filtering.\n\n**Authentication:** Required\n\n**Query Parameters:**\n- `limit` - Number of records (default: 50)\n- `offset` - Pagination offset (default: 0)\n- `unreadOnly` - Show only unread (default: false)\n- `type` - Filter by type (optional)"
+			},
+			"response": [
+				{
+					"name": "Success",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"cookie": [],
+					"body": "{\n  \"success\": true,\n  \"data\": {\n    \"notifications\": [\n      {\n        \"id\": 1,\n        \"userId\": 5,\n        \"type\": \"ORDER_PLACED\",\n        \"priority\": \"NORMAL\",\n        \"title\": \"New Order Placed\",\n        \"message\": \"Order for Rahim Ahmed has been placed successfully.\",\n        \"data\": {\n          \"orderId\": 123,\n          \"customerId\": 45\n        },\n        \"actionUrl\": \"/orders/123\",\n        \"actionLabel\": \"View Order\",\n        \"isRead\": false,\n        \"readAt\": null,\n        \"createdAt\": \"2025-11-18T12:30:00.000Z\",\n        \"expiresAt\": null\n      }\n    ],\n    \"total\": 150,\n    \"unreadCount\": 12,\n    \"limit\": 10,\n    \"offset\": 0\n  },\n  \"message\": \"Notifications retrieved successfully\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Get Unread Count",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/unread-count",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "unread-count"]
+				},
+				"description": "Get count of unread notifications.\n\n**Authentication:** Required"
+			},
+			"response": [
+				{
+					"name": "Success",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/unread-count",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "unread-count"]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"cookie": [],
+					"body": "{\n  \"success\": true,\n  \"data\": {\n    \"unreadCount\": 12\n  },\n  \"message\": \"Unread count retrieved successfully\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Mark Notification as Read",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/:id/read",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", ":id", "read"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "1",
+							"description": "Notification ID"
+						}
+					]
+				},
+				"description": "Mark a specific notification as read.\n\n**Authentication:** Required\n\n**URL Parameters:**\n- `id` - Notification ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Mark All as Read",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/read-all",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "read-all"]
+				},
+				"description": "Mark all notifications as read for the current user.\n\n**Authentication:** Required"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Notification",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/:id",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "1",
+							"description": "Notification ID"
+						}
+					]
+				},
+				"description": "Delete a specific notification.\n\n**Authentication:** Required\n\n**URL Parameters:**\n- `id` - Notification ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete All Read Notifications",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/read",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "read"]
+				},
+				"description": "Delete all read notifications for the current user.\n\n**Authentication:** Required"
+			},
+			"response": []
+		},
+		{
+			"name": "Get VAPID Public Key",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/push/vapid-key",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "push", "vapid-key"]
+				},
+				"description": "Get VAPID public key for push notification subscription.\n\n**Authentication:** Required\n\n**Note:** This key is needed to subscribe to push notifications from the browser."
+			},
+			"response": [
+				{
+					"name": "Success",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/push/vapid-key",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "push", "vapid-key"]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						}
+					],
+					"cookie": [],
+					"body": "{\n  \"success\": true,\n  \"data\": {\n    \"publicKey\": \"BKxT...\"\n  },\n  \"message\": \"VAPID public key retrieved\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Subscribe to Push Notifications",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"subscription\": {\n    \"endpoint\": \"https://fcm.googleapis.com/fcm/send/...\",\n    \"keys\": {\n      \"p256dh\": \"BG5n...\",\n      \"auth\": \"5t7y...\"\n    }\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/notifications/push/subscribe",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "push", "subscribe"]
+				},
+				"description": "Subscribe to push notifications.\n\n**Authentication:** Required\n\n**Body:**\n```json\n{\n  \"subscription\": {\n    \"endpoint\": \"string\",\n    \"keys\": {\n      \"p256dh\": \"string\",\n      \"auth\": \"string\"\n    }\n  }\n}\n```\n\n**Note:** The subscription object comes from browser's `pushManager.subscribe()` call."
+			},
+			"response": []
+		},
+		{
+			"name": "Unsubscribe from Push Notifications",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"endpoint\": \"https://fcm.googleapis.com/fcm/send/...\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/notifications/push/unsubscribe",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "push", "unsubscribe"]
+				},
+				"description": "Unsubscribe from push notifications.\n\n**Authentication:** Required\n\n**Body:**\n```json\n{\n  \"endpoint\": \"string\"\n}\n```"
+			},
+			"response": []
+		},
+		{
+			"name": "Get My Push Subscriptions",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/notifications/push/subscriptions",
+					"host": ["{{baseUrl}}"],
+					"path": ["notifications", "push", "subscriptions"]
+				},
+				"description": "Get all push subscriptions for the current user.\n\n**Authentication:** Required\n\n**Note:** A user can have multiple subscriptions (different devices/browsers)."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

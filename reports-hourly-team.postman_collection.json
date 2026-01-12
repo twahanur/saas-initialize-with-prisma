@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "Reports - Hourly Team",
+    "_postman_id": "b9a3f5a6-3d8f-4f2e-9f2a-1c6d9a2a7b4c",
+    "description": "Postman collection with two report endpoints: hourly team sales and hourly team target achievement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "startDate",
+      "value": "2025-11-01",
+      "type": "string"
+    },
+    {
+      "key": "endDate",
+      "value": "2025-11-26",
+      "type": "string"
+    },
+    {
+      "key": "gap",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "teamLeaderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "leaderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "date",
+      "value": "2025-11-26",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Hourly Team Sales",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/hourly-team?startDate={{startDate}}&endDate={{endDate}}&gap={{gap}}&teamLeaderId={{teamLeaderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "hourly-team"
+          ],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "{{startDate}}"
+            },
+            {
+              "key": "endDate",
+              "value": "{{endDate}}"
+            },
+            {
+              "key": "gap",
+              "value": "2"
+            },
+            {
+              "key": "teamLeaderId",
+              "value": "{{teamLeaderId}}"
+            }
+          ]
+        },
+        "description": "Generate hourly sales grouped by team. Query params: startDate?, endDate?, gap? (hours, default 2), teamLeaderId?"
+      }
+    },
+    {
+      "name": "Team Hourly Target Achievement",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/team/hourly-target?leaderId={{leaderId}}&date={{date}}&gap={{gap}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "team",
+            "hourly-target"
+          ],
+          "query": [
+            {
+              "key": "leaderId",
+              "value": "{{leaderId}}"
+            },
+            {
+              "key": "date",
+              "value": "{{date}}"
+            },
+            {
+              "key": "gap",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Hourly team target achievement report (working hours 09:00–23:00). Query params: leaderId?, date?, gap? (hours, default 2)."
+      }
+    }
+    ,
+    {
+      "name": "Set Team Daily Target",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"leaderId\": \"{{leaderId}}\",\n  \"targetDate\": \"{{date}}\",\n  \"totalTarget\": {{totalTarget}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/allocation/admin/team/target",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "allocation",
+            "admin",
+            "team",
+            "target"
+          ]
+        },
+        "description": "Assign or update daily team target. Body: { leaderId, targetDate (YYYY-MM-DD), totalTarget (number) }"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+model Settings {
+  id                     Int      @id @default(autoincrement())
+  site_name              String   @default("OptiluxBD CRM")
+  site_logo_url          String?
+  site_logo_public_id    String?
+  site_favicon_url       String?
+  site_favicon_public_id String?
+  contact_email          String?
+  contact_phone          String?
+  address                String?
+  facebook_url           Json?        @default("[]")
+  twitter_url            Json?        @default("[]")
+  instagram_url          Json?        @default("[]")
+  linkedin_url           Json?        @default("[]")
+  maintenance_mode       Boolean  @default(false)
+  created_at             DateTime @default(now())
+  updated_at             DateTime @updatedAt
+}

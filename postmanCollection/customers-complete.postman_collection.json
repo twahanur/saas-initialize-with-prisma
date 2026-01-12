@@ -1,0 +1,357 @@
+{
+	"info": {
+		"name": "Customers - Optilux CRM Backend API",
+		"description": "Complete customer management endpoints\n\n## Features:\n- Create customers\n- List customers with pagination and filters\n- View customer details\n- Update customer information\n- Customer search\n- RBAC testing\n\n## Permissions Required:\n- **customers.create**: Create customers (AGENT, ADMIN)\n- **customers.view**: View customers (AGENT, ADMIN)\n- **customers.update**: Update customers (AGENT, ADMIN)\n- **customers.delete**: Delete customers (ADMIN)",
+		"_postman_id": "optilux-crm-customers-complete",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Customer CRUD",
+			"item": [
+				{
+					"name": "Create Customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.id) {",
+									"        pm.environment.set('customer_id', jsonData.data.id);",
+									"        console.log('✅ Customer created with ID:', jsonData.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+8801712345678\",\n  \"customerLevel\": \"GOLD\",\n  \"dateOfBirth\": \"1990-05-15\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						},
+						"description": "Create a new customer.\n\n**Required Permission:** `customers.create`\n\n**Request Body:**\n- `name` (required): Customer name\n- `email` (optional): Email address\n- `phone` (required): Phone number\n- `customerLevel` (optional): BRONZE, SILVER, GOLD, PLATINUM\n- `dateOfBirth` (optional): Date of birth\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Customer created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"phone\": \"+8801712345678\",\n    \"customerLevel\": \"GOLD\",\n    \"createdAt\": \"2025-11-11T10:00:00.000Z\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Customers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						},
+						"description": "Get all customers with pagination.\n\n**Required Permission:** `customers.view`\n\n**Query Parameters:**\n- `page` (optional, default=1): Page number\n- `limit` (optional, default=10): Items per page\n- `search` (optional): Search by name, email, or phone\n- `customerLevel` (optional): Filter by level"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customers with Pagination",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers?page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["customers"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get customers with custom pagination settings"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Customers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers?search=john",
+							"host": ["{{base_url}}"],
+							"path": ["customers"],
+							"query": [
+								{
+									"key": "search",
+									"value": "john",
+									"description": "Search in name, email, or phone"
+								}
+							]
+						},
+						"description": "Search customers by name, email, or phone number"
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Customer Level",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers?customerLevel=GOLD",
+							"host": ["{{base_url}}"],
+							"path": ["customers"],
+							"query": [
+								{
+									"key": "customerLevel",
+									"value": "GOLD",
+									"description": "BRONZE, SILVER, GOLD, PLATINUM"
+								}
+							]
+						},
+						"description": "Filter customers by their level"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers/{{customer_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["customers", "{{customer_id}}"]
+						},
+						"description": "Get detailed information about a specific customer.\n\n**Required Permission:** `customers.view`\n\n**Response includes:**\n- Customer details\n- Order statistics\n- Recent purchases"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Customer",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe Updated\",\n  \"customerLevel\": \"PLATINUM\",\n  \"email\": \"john.updated@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers/{{customer_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["customers", "{{customer_id}}"]
+						},
+						"description": "Update customer information.\n\n**Required Permission:** `customers.update`\n\n**Request Body (all optional):**\n- `name`: Updated name\n- `email`: Updated email\n- `phone`: Updated phone\n- `customerLevel`: Updated level\n- `dateOfBirth`: Updated date of birth"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Customer Levels",
+			"item": [
+				{
+					"name": "Create Bronze Customer",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Bronze Customer\",\n  \"phone\": \"+8801700000001\",\n  \"customerLevel\": \"BRONZE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Silver Customer",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Silver Customer\",\n  \"phone\": \"+8801700000002\",\n  \"customerLevel\": \"SILVER\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Gold Customer",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gold Customer\",\n  \"phone\": \"+8801700000003\",\n  \"customerLevel\": \"GOLD\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Platinum Customer",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Platinum Customer\",\n  \"phone\": \"+8801700000004\",\n  \"customerLevel\": \"PLATINUM\",\n  \"email\": \"platinum@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Cases",
+			"item": [
+				{
+					"name": "Create Customer - Missing Required Field",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Customer\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						},
+						"description": "Test validation error when phone is missing"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Customer - Invalid Email",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Customer\",\n  \"phone\": \"+8801712345678\",\n  \"email\": \"invalid-email\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						},
+						"description": "Test validation error for invalid email format"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer - Invalid ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers/99999",
+							"host": ["{{base_url}}"],
+							"path": ["customers", "99999"]
+						},
+						"description": "Test 404 error when customer doesn't exist"
+					},
+					"response": []
+				},
+				{
+					"name": "Unauthorized Access",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/customers",
+							"host": ["{{base_url}}"],
+							"path": ["customers"]
+						},
+						"description": "Test 401 error when not authenticated"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

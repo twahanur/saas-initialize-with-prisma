@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "Health Check",
+    "description": "Health check endpoints for monitoring API status and availability"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {"name": "Health Status", "method": "GET", "endpoint": "/health", "description": "Complete health check including database connectivity and system information", "auth": "None", "headers": {}, "expectedResponse": {"status": 200, "fields": {"status": "ok | error", "timestamp": "ISO 8601 timestamp", "uptime": "Server uptime in seconds", "environment": "development | production", "database": {"status": "connected | disconnected", "responseTime": "Database response time in ms"}, "system": {"memory": "Memory usage information", "cpu": "CPU usage information"}}}, "useCases": ["Complete health assessment", "Monitoring dashboards", "Detailed system diagnostics"]},
+        {"name": "Health Live", "method": "GET", "endpoint": "/health/live", "description": "Quick liveness probe - checks if the API is running", "auth": "None", "headers": {}, "expectedResponse": {"status": 200, "fields": {"status": "ok", "timestamp": "ISO 8601 timestamp"}}, "useCases": ["Kubernetes liveness probes", "Quick health checks", "Load balancer health verification"]},
+        {"name": "Health Ready", "method": "GET", "endpoint": "/health/ready", "description": "Readiness probe - checks if API is ready to handle requests (includes database check)", "auth": "None", "headers": {}, "expectedResponse": {"status": 200, "fields": {"status": "ok | not_ready", "timestamp": "ISO 8601 timestamp", "database": {"status": "connected | disconnected"}}}, "useCases": ["Kubernetes readiness probes", "Deployment verification", "Check if API can handle traffic"]}
+      ]
+    }
+  ]
+}

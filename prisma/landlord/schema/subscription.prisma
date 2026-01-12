@@ -1,0 +1,58 @@
+// Payment & Subscription Logs
+
+model PaymentLog {
+  id                  Int               @id @default(autoincrement())
+  organizationId      Int
+  planId              Int
+  
+  amount              Decimal           @db.Decimal(10, 2)
+  currency            String            @default("BDT")
+  billingCycle        BillingCycle      @default(MONTHLY)
+  
+  status              PaymentStatus     @default(PENDING)
+  paymentMethod       PaymentMethod     @default(MANUAL)
+  
+  // Transaction Details
+  transactionReference String?          // Bank Transaction ID / Check No.
+  proofUrl            String?           // Screenshot of payment
+  
+  // Coverage Period
+  startDate           DateTime
+  endDate             DateTime
+  
+  // Approval / Rejection
+  approvedBy          Int?              // Admin User ID
+  rejectionReason     String?
+  
+  // Invoice Details
+  invoiceNumber       String?           @unique // Unique invoice identifier
+  billingAddress      Json?             // Snapshot of billing details at time of payment
+
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Relations
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan                SubscriptionPlan  @relation(fields: [planId], references: [id])
+  approver            User?             @relation(fields: [approvedBy], references: [id]) // Optional link to admin
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("payment_logs")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MANUAL
+  STRIPE
+  BKASH
+  NAGAD
+  BANK_TRANSFER
+  CASH
+}

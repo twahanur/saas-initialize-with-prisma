@@ -1,0 +1,499 @@
+{
+  "info": {
+    "name": "Orders - Optilux CRM Backend API",
+    "description": "Orders endpoints: create orders, view orders by agent/customer, track commissions and revenue",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "optilux-crm-orders",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "sale_id", "value": "", "type": "string" },
+    { "key": "customer_id", "value": "1", "type": "string" },
+    { "key": "product_id", "value": "1", "type": "string" },
+    { "key": "agent_id", "value": "1", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Orders Management",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('sale_id', jsonData.data.id);",
+                  "        console.log('Order ID saved:', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}},\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Create a new order. Agent ID is automatically taken from authenticated user. Commission is calculated based on product price and agent's commission rate.\n\n**Required Permission:** `orders.create`\n\n**Request Body:**\n- `customerId` (number, required): ID of the customer making the purchase\n- `productId` (number, required): ID of the product being sold\n- `quantity` (number, optional, default=1): Quantity of products sold\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"agentId\": 3,\n    \"customerId\": 5,\n    \"productId\": 2,\n    \"quantity\": 2,\n    \"totalAmount\": \"1200.00\",\n    \"commissionRate\": \"5.00\",\n    \"commission\": \"60.00\",\n    \"saleDate\": \"2025-11-11T10:30:00.000Z\"\n  }\n}\n```"
+          }
+        },
+        {
+          "name": "Create Order (Minimal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Create order with minimal data (quantity defaults to 1)"
+          }
+        },
+        {
+          "name": "Create Bulk Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}},\n  \"quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Create order with larger quantity"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Query & Filters",
+      "item": [
+        {
+          "name": "Get All Orders (Agent)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Get all orders for authenticated agent. Returns paginated list of orders with related product, customer, and agent details.\n\n**Required Permission:** `orders.view.own`\n\n**Query Parameters:**\n- `page` (number, optional, default=1)\n- `limit` (number, optional, default=10)\n- `sort` (string, optional, default='desc'): 'asc' or 'desc'\n- `sortBy` (string, optional, default='saleDate')\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": [...],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 45,\n    \"totalPages\": 5,\n    \"hasNext\": true,\n    \"hasPrev\": false\n  }\n}\n```"
+          }
+        },
+        {
+          "name": "Get All Orders with Pagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?page=1&limit=20&sort=desc&sortBy=saleDate",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Page number" },
+                { "key": "limit", "value": "20", "description": "Items per page" },
+                { "key": "sort", "value": "desc", "description": "Sort order (asc/desc)" },
+                { "key": "sortBy", "value": "saleDate", "description": "Sort by field" }
+              ]
+            },
+            "description": "Get paginated orders with custom page size and sorting"
+          }
+        },
+        {
+          "name": "Get Orders by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?from=2025-11-01&to=2025-11-30",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "from", "value": "2025-11-01", "description": "Start date (YYYY-MM-DD)" },
+                { "key": "to", "value": "2025-11-30", "description": "End date (YYYY-MM-DD)" }
+              ]
+            },
+            "description": "Filter orders by date range"
+          }
+        },
+        {
+          "name": "Get Orders by Customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?customerId={{customer_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "customerId", "value": "{{customer_id}}", "description": "Filter by customer ID" }
+              ]
+            },
+            "description": "Get all orders for a specific customer"
+          }
+        },
+        {
+          "name": "Get Orders by Product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?productId={{product_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "productId", "value": "{{product_id}}", "description": "Filter by product ID" }
+              ]
+            },
+            "description": "Get all orders for a specific product"
+          }
+        },
+        {
+          "name": "Get Orders by Agent (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?agentId={{agent_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "agentId", "value": "{{agent_id}}", "description": "Filter by agent ID (Admin only)" }
+              ]
+            },
+            "description": "Get all orders by a specific agent. **Admin only** - requires `orders.view.all` permission."
+          }
+        },
+        {
+          "name": "Get Orders - Combined Filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders?customerId={{customer_id}}&from=2025-11-01&to=2025-11-30&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "customerId", "value": "{{customer_id}}" },
+                { "key": "from", "value": "2025-11-01" },
+                { "key": "to", "value": "2025-11-30" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Combine multiple filters: customer + date range + pagination"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Single Order Details",
+      "item": [
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/{{sale_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{sale_id}}"]
+            },
+            "description": "Get detailed information about a specific order including related product, customer, and agent.\n\n**Required Permission:** `orders.view.own` (agent can view own orders) or `orders.view.all` (admin can view any order)\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Order retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"agentId\": 3,\n    \"customerId\": 5,\n    \"productId\": 2,\n    \"quantity\": 2,\n    \"totalAmount\": \"1200.00\",\n    \"commissionRate\": \"5.00\",\n    \"commission\": \"60.00\",\n    \"saleDate\": \"2025-11-11T10:30:00.000Z\",\n    \"product\": {\n      \"id\": 2,\n      \"name\": \"Premium Headphones\",\n      \"price\": \"600.00\"\n    },\n    \"customer\": {\n      \"id\": 5,\n      \"name\": \"Customer 5\",\n      \"phone\": \"01800000005\"\n    },\n    \"agent\": {\n      \"id\": 3,\n      \"name\": \"User 3\",\n      \"email\": \"user3@example.com\"\n    }\n  }\n}\n```"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics & Reports",
+      "item": [
+        {
+          "name": "Get My Orders Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/summary/my",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "summary", "my"]
+            },
+            "description": "Get orders summary for authenticated agent: total orders, total revenue, total commission.\n\n**Note:** Endpoint needs to be implemented in controller/routes."
+          }
+        },
+        {
+          "name": "Get Orders Summary by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/summary?from=2025-11-01&to=2025-11-30",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "summary"],
+              "query": [
+                { "key": "from", "value": "2025-11-01" },
+                { "key": "to", "value": "2025-11-30" }
+              ]
+            },
+            "description": "Get aggregated orders summary for a date range.\n\n**Note:** Endpoint needs to be implemented."
+          }
+        },
+        {
+          "name": "Get Top Products by Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/analytics/top-products?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "analytics", "top-products"],
+              "query": [
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Get top-selling products.\n\n**Note:** Endpoint needs to be implemented."
+          }
+        },
+        {
+          "name": "Get Orders by Month",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/analytics/by-month?year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "analytics", "by-month"],
+              "query": [
+                { "key": "year", "value": "2025" }
+              ]
+            },
+            "description": "Get orders grouped by month for a given year.\n\n**Note:** Endpoint needs to be implemented."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "Create Order - Missing Customer ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{product_id}},\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Test validation error when customerId is missing"
+          }
+        },
+        {
+          "name": "Create Order - Invalid Product ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": 99999,\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Test error when product doesn't exist"
+          }
+        },
+        {
+          "name": "Create Order - Invalid Quantity",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}},\n  \"quantity\": -5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Test validation error for negative quantity"
+          }
+        },
+        {
+          "name": "Get Order - Invalid ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/99999",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "99999"]
+            },
+            "description": "Test 404 error when order doesn't exist"
+          }
+        },
+        {
+          "name": "Create Order - No Authentication",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customer_id}},\n  \"productId\": {{product_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Test 401 unauthorized error"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Setup & Auth",
+      "item": [
+        {
+          "name": "Login (Agent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.accessToken) {",
+                  "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                  "        console.log('Access token saved');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user1@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with agent credentials. Token is automatically saved to collection variables."
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.accessToken) {",
+                  "        pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                  "        console.log('Access token saved');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with admin credentials for testing admin-only endpoints."
+          }
+        }
+      ]
+    }
+  ]
+}

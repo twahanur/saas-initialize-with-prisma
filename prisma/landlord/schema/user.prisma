@@ -1,0 +1,39 @@
+model User {
+  id                   Int                       @id @default(autoincrement())
+  organizationId       Int?                      // Optional for Super Admins
+  name                 String?
+  email                String                    @unique
+  phone                String?                   
+  password             String?
+  avatar_secure_url    String?
+  avatar_public_id     String?
+  is_active            Boolean                   @default(true)
+  email_verified       Boolean                   @default(false)
+  phone_verified       Boolean                   @default(false)
+  verification_token   String?                   @unique
+  verification_expires DateTime?
+  created_at           DateTime                  @default(now())
+  updated_at           DateTime                  @updatedAt
+  last_login           DateTime?
+  status               UserStatus                @default(ACTIVE)
+  reset_token          String?                   @unique
+  reset_token_expires  DateTime?
+  
+  // Organization relation
+  organization         Organization?             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  roles                UserRole[]
+  refresh_tokens       RefreshToken[]
+  auditLogs            AuditLog[]
+  notifications        Notification[]
+  pushSubscriptions    PushSubscription[]
+    approvedPayments     PaymentLog[]
+  
+  // Support
+  createdTickets       SupportTicket[]           @relation("TicketCreator")
+  assignedTickets      SupportTicket[]           @relation("TicketAssignee")
+  ticketMessages       SupportMessage[]
+
+  @@index([organizationId])
+  @@index([email])
+}

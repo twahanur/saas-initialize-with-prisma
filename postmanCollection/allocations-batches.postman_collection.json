@@ -1,0 +1,276 @@
+{
+  "info": {
+    "_postman_id": "allocation-batches-v1",
+    "name": "Allocations - Batch Acceptance Flow",
+    "description": "Endpoints for admin to create leader batches (IN_PROGRESS) and for team leaders to review, accept, or reject in-progress datasets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.1.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{access_token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api/v1", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "leader_id", "value": "2", "type": "string" },
+    { "key": "batch_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Admin - Team Management",
+      "item": [
+        {
+          "name": "Assign Agent to Team Leader",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaderId\": {{leader_id}},\n  \"agentId\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/admin/team/assign",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "admin", "team", "assign"]
+            }
+          },
+          "response": [],
+          "description": "Admin assigns an agent to a team leader. An agent can only be in one team at a time."
+        },
+        {
+          "name": "Remove Agent from Team",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/admin/team/remove",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "admin", "team", "remove"]
+            }
+          },
+          "response": [],
+          "description": "Admin removes an agent from their current team."
+        },
+        {
+          "name": "Get All Teams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/allocations/admin/teams",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "admin", "teams"]
+            }
+          },
+          "response": [],
+          "description": "Admin views all teams with their leaders and members."
+        }
+      ],
+      "description": "Admin endpoints to manage team membership"
+    },
+    {
+      "name": "Team Leader - View Team",
+      "item": [
+        {
+          "name": "Get My Team Members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/team",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "team"]
+            }
+          },
+          "response": [],
+          "description": "Team Leader views their own team members."
+        }
+      ],
+      "description": "Team leader endpoints to view their team"
+    },
+    {
+      "name": "Team Leader - Customer Distribution",
+      "item": [
+        {
+          "name": "Distribute Customers to Specific Agent",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": 5,\n  \"customerIds\": [1,2,3,4,5]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/distribute",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "distribute"]
+            }
+          },
+          "response": [],
+          "description": "Leader manually distributes specific customers to a specific agent in their team."
+        },
+        {
+          "name": "Auto-Distribute Customers to All Agents",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/auto-distribute",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "auto-distribute"]
+            }
+          },
+          "response": [],
+          "description": "Leader automatically distributes all unassigned customers evenly across all active agents in their team using round-robin."
+        }
+      ],
+      "description": "Team leader endpoints to distribute customers to agents"
+    },
+    {
+      "name": "Admin - Create In-Progress Batch",
+      "item": [
+        {
+          "name": "Create Leader Dataset (IN_PROGRESS)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaderId\": {{leader_id}},\n  \"customerIds\": [1,2,3,4,5],\n  \"startDate\": \"2025-01-01T00:00:00.000Z\",\n  \"endDate\": \"2025-01-31T23:59:59.999Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/leader",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader"]
+            }
+          },
+          "response": [],
+          "description": "Creates a new dataset for the specified leader with status IN_PROGRESS. Leader must accept before it becomes ACTIVE."
+        }
+      ]
+    },
+    {
+      "name": "Team Leader - In-Progress Review",
+      "item": [
+        {
+          "name": "List In-Progress Batches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/inprogress",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "inprogress"]
+            }
+          },
+          "response": [],
+          "description": "Leader fetches all in-progress batches assigned to them."
+        },
+        {
+          "name": "Accept In-Progress Batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": {{batch_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/accept",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "accept"]
+            }
+          },
+          "response": [],
+          "description": "Leader accepts an in-progress batch. Any previous ACTIVE batch is archived automatically."
+        },
+        {
+          "name": "Reject In-Progress Batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": {{batch_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/leader/reject",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "leader", "reject"]
+            }
+          },
+          "response": [],
+          "description": "Leader rejects an in-progress batch. The in-progress batch and its assignments are removed."
+        }
+      ]
+    },
+    {
+      "name": "Agent - Pending & Approval",
+      "item": [
+        {
+          "name": "Get Pending Customers (Agent)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/allocations/agent/pending",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "agent", "pending"],
+              "query": []
+            }
+          },
+          "response": [],
+          "description": "Agent fetches pending (DRAFT) assigned customers awaiting approval. Defaults to the team's ACTIVE batch if batchId is not provided."
+        },
+        {
+          "name": "Accept Pending Batch (Agent)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/agent/accept",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "agent", "accept"]
+            }
+          },
+          "response": [],
+          "description": "Agent accepts ALL pending (DRAFT) assignments at once. Similar to leader accepting batch from admin. IMPORTANT: This removes access to previous ASSIGNED customers and grants access only to the new batch. Previous customers are returned to leader pool as DRAFT (unassigned)."
+        },
+        {
+          "name": "Reject Pending Batch (Agent)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/allocations/agent/reject",
+              "host": ["{{base_url}}"],
+              "path": ["allocations", "agent", "reject"]
+            }
+          },
+          "response": [],
+          "description": "Agent rejects ALL pending (DRAFT) assignments. Removes all agent assignments and returns all customers to leader pool as DRAFT for redistribution."
+        }
+      ],
+      "description": "Agent endpoints to review and approve or reject pending assignments"
+    }
+  ]
+}

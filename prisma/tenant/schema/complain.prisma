@@ -1,0 +1,22 @@
+model Complain {
+  id             Int            @id @default(autoincrement())
+  organizationId Int            // Tenant isolation
+  customer_id    Int?
+  agent_id       Int?
+  subject        String
+  description    String
+  isDeleted      Boolean        @default(false)
+  status         ComplainStatus @default(PENDING)
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+  
+  // Organization relation
+//   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  customer       Customer?      @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  agent          User?          @relation(fields: [agent_id], references: [id], onDelete: SetNull)
+
+  @@index([customer_id])
+  @@index([agent_id])
+  @@index([status])
+}

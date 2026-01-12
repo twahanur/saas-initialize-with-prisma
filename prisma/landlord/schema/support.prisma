@@ -1,0 +1,73 @@
+// Support Ticketing System
+
+model SupportTicket {
+  id              Int            @id @default(autoincrement())
+  
+  // Context
+  organizationId  Int
+  createdById     Int
+  assignedToId    Int?           // Landlord Admin ID
+  
+  // Content
+  subject         String
+  category        TicketCategory @default(OTHER)
+  priority        TicketPriority @default(MEDIUM)
+  status          TicketStatus   @default(OPEN)
+  
+  // Timestamps
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  closedAt        DateTime?
+  
+  // Relations
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator         User           @relation("TicketCreator", fields: [createdById], references: [id])
+  assignee        User?          @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  messages        SupportMessage[]
+  
+  @@index([organizationId])
+  @@index([status])
+  @@index([assignedToId])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id              Int      @id @default(autoincrement())
+  ticketId        Int
+  senderId        Int
+  message         String   @db.Text
+  attachments     Json?    @default("[]") // Array of { url, name }
+  isInternal      Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  
+  ticket          SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender          User          @relation(fields: [senderId], references: [id])
+  
+  @@index([ticketId])
+  @@map("support_messages")
+}
+
+enum TicketCategory {
+  BILLING
+  TECHNICAL
+  FEATURE_REQUEST
+  BUG_REPORT
+  ACCOUNT
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}

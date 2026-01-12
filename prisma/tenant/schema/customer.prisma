@@ -1,0 +1,33 @@
+  model Customer {
+    id                Int                        @id @default(autoincrement())
+    organizationId    Int                        // Tenant isolation
+    name              String?
+    phone             String?
+    email             String?
+    date_of_birth     String?
+    profession        String?
+    isMarried         Boolean?
+    customerType      CustomerType               @default(NEW_CUSTOMER)
+    gender            CustomerGender             @default(NOT_SPECIFIED)
+    customerLevel     CustomerLevel              @default(BRONZE_PENDING)
+    created_at        DateTime                   @default(now())
+    updated_at        DateTime                   @updatedAt
+    customerId        String                     
+    customFields      Json?                      // Flexible extra fields (e.g. {"marriageAnniversary": "2025-12-01"})
+    
+    // Organization relation
+    // organization      Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    
+    addresses         Address[]
+    agentAssignments  AgentCustomerAssignment[]
+    contactLogs       ContactLog[]
+    leaderAssignments LeaderCustomerAssignment[]
+    groupAssignments  GroupCustomerAssignment[]
+    orders            Order[]
+    complains         Complain[]
+    reminders         CustomerReminder[]
+
+    @@unique([customerId])
+    @@unique([phone])
+    @@index([organizationId])
+  }

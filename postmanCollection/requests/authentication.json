@@ -1,0 +1,170 @@
+{
+
+  "name": "Authentication",
+  "description": "User authentication and authorization endpoints",
+  "baseEndpoint": "/auth",
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "method": "POST",
+          "endpoint": "/auth/signup",
+          "description": "Register a new user account",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": {
+            "name": "John Doe",
+            "email": "john.doe@example.com",
+            "phone": "+1234567890",
+            "password": "Password123!",
+            "confirmPassword": "Password123!"
+          },
+          "requiredFields": ["name", "email", "password", "confirmPassword"],
+          "optionalFields": ["phone"],
+          "validation": {
+            "email": "Must be valid email format",
+            "password": "Minimum 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character",
+            "phone": "Must be valid phone format"
+          },
+          "expectedResponse": {
+            "status": 201,
+            "saveVariables": {
+              "user_id": "response.data.id",
+              "verification_token": "response.data.verification_token"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "method": "POST",
+          "endpoint": "/auth/login",
+          "description": "Authenticate user and get access/refresh tokens",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": {
+            "email": "john.doe@example.com",
+            "password": "Password123!"
+          },
+          "requiredFields": ["email", "password"],
+          "expectedResponse": {
+            "status": 200,
+            "saveVariables": {
+              "access_token": "response.data.access_token",
+              "refresh_token": "response.data.refresh_token",
+              "user_id": "response.data.user.id"
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "method": "GET",
+          "endpoint": "/auth/profile",
+          "description": "Get authenticated user's profile information",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Logout",
+          "method": "POST",
+          "endpoint": "/auth/logout",
+          "description": "Logout user by invalidating tokens",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Refresh Token",
+          "method": "POST",
+          "endpoint": "/auth/refresh-token",
+          "description": "Refresh access token using refresh token",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": { "refreshToken": "{{refresh_token}}" },
+          "requiredFields": ["refreshToken"],
+          "expectedResponse": {
+            "status": 200,
+            "saveVariables": { "access_token": "response.data.access_token" }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "method": "POST",
+          "endpoint": "/auth/forgot-password",
+          "description": "Request password reset email",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": { "email": "john.doe@example.com" },
+          "requiredFields": ["email"],
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Validate Reset Token",
+          "method": "GET",
+          "endpoint": "/auth/reset-password/{{reset_token}}/validate",
+          "description": "Validate password reset token",
+          "auth": "None",
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Reset Password",
+          "method": "POST",
+          "endpoint": "/auth/reset-password/{{reset_token}}",
+          "description": "Reset password using reset token",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": {
+            "password": "NewPassword123!",
+            "confirmPassword": "NewPassword123!"
+          },
+          "requiredFields": ["password", "confirmPassword"],
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Update Password",
+          "method": "POST",
+          "endpoint": "/auth/update-password",
+          "description": "Update user password (authenticated)",
+          "auth": "Bearer Token",
+          "headers": {
+            "Authorization": "Bearer {{access_token}}",
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "currentPassword": "Password123!",
+            "newPassword": "NewPassword123!",
+            "confirmPassword": "NewPassword123!"
+          },
+          "requiredFields": [
+            "currentPassword",
+            "newPassword",
+            "confirmPassword"
+          ],
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Verify Email",
+          "method": "GET",
+          "endpoint": "/auth/verify-email/{{verification_token}}",
+          "description": "Verify user email address",
+          "auth": "None",
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Resend Verification Email",
+          "method": "POST",
+          "endpoint": "/auth/resend-verification",
+          "description": "Resend email verification",
+          "auth": "None",
+          "headers": { "Content-Type": "application/json" },
+          "body": { "email": "john.doe@example.com" },
+          "requiredFields": ["email"],
+          "expectedResponse": { "status": 200 }
+        }
+      ]
+    }
+  ]
+}
+   

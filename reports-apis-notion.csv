@@ -1,0 +1,4 @@
+API Endpoints,Request Type,Request Body,Description,Backend,Frontend,Remarks
+"/api/v1/reports/hourly-team",GET,"startDate (YYYY-MM-DD) optional; endDate optional; gap (hours, default 2) optional; teamLeaderId optional","Generate hourly sales grouped by team (bucketed by gap hours)","reports","reports UI","Auth: Bearer token; default gap=2h"
+"/api/v1/reports/team/hourly-target",GET,"leaderId optional; date (YYYY-MM-DD) optional; gap (hours, default 2) optional","Hourly team target achievement report (working hours 09:00–23:00)","reports","reports UI","Auth: Bearer token; default gap=2h"
+"/api/v1/allocation/admin/team/target",POST,"JSON body: { leaderId, targetDate (YYYY-MM-DD), totalTarget }","Assign or update daily team target for a leader","allocation","admin UI","Admin permission required; Auth: Bearer token"

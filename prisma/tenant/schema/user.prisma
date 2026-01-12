@@ -1,0 +1,58 @@
+model User {
+  id                   Int                       @id @default(autoincrement())
+  organizationId       Int                       // Tenant isolation
+  name                 String?
+  email                String                    
+  phone                String?                   
+  password             String?
+  avatar_secure_url    String?
+  avatar_public_id     String?
+  is_active            Boolean                   @default(true)
+  email_verified       Boolean                   @default(false)
+  phone_verified       Boolean                   @default(false)
+  verification_token   String?                   @unique
+  verification_expires DateTime?
+  created_at           DateTime                  @default(now())
+  updated_at           DateTime                  @updatedAt
+  last_login           DateTime?
+  status               UserStatus                @default(ACTIVE)
+  reset_token          String?                   @unique
+  reset_token_expires  DateTime?
+  commissionRate       Decimal?                  @db.Decimal(5, 2)
+  userId               String                    
+  approved_at          DateTime?
+  approved_by          Int?
+  is_approved          Boolean                   @default(false)
+  
+  // Organization relation
+  // Organization relation removed (implicit in tenant DB)
+  // organization         Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  addresses            Address[]
+  agentAssignments     AgentCustomerAssignment[] @relation("AgentAssignments")
+  contactLogs          ContactLog[]              @relation("ContactActor")
+  acceptedBatches      LeaderBatch[]             @relation("BatchAcceptor")
+  createdBatches       LeaderBatch[]             @relation("BatchCreator")
+  leaderBatches        LeaderBatch[]             @relation("LeaderBatches")
+  orders               Order[]
+  refresh_tokens       RefreshToken[]
+  teamMemberships      TeamMember[]              @relation("TeamAgent")
+  teamAssignments      TeamMember[]              @relation("TeamAssigner")
+  teamsLed             TeamMember[]              @relation("TeamLeader")
+  teamTargetsLed       TeamTarget[]              @relation("TeamTargetLeader")
+  teamTargetsCreated   TeamTarget[]              @relation("TeamTargetCreator")
+  groupsOwned          LeaderGroup[]             @relation("GroupOwner")
+  groupsLed            LeaderGroup[]             @relation("GroupLeader")
+  groupCustomerAssignments GroupCustomerAssignment[] @relation("GroupCustomerAssigner")
+  roles                UserRole[]
+  attendances          Attendance[]
+  auditLogs            AuditLog[]
+  notifications        Notification[]
+  pushSubscriptions    PushSubscription[]
+  customerReminders    CustomerReminder[]
+  complains            Complain[]                
+
+  @@unique([email])
+  @@unique([phone])
+  @@unique([userId])
+}

@@ -1,0 +1,38 @@
+model Courier {
+  id               Int             @id @default(autoincrement())
+  orderId          Int             @unique
+  consignmentId    String?         @unique
+  trackingCode     String?         @unique
+  invoice          String          @unique
+  status           CourierStatus   @default(PENDING)
+  courierService   String          @default("Steadfast")
+  recipientName    String
+  recipientPhone   String
+  recipientAddress String
+  codAmount        Decimal?        @db.Decimal(10, 2)
+  deliveryCharge   Decimal?        @db.Decimal(10, 2)
+  note             String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  
+  returns          CourierReturn[]
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("couriers")
+}
+
+model CourierReturn {
+  id             Int          @id @default(autoincrement())
+  courierId      Int
+  consignmentId  String?
+  invoice        String?
+  trackingCode   String?
+  reason         String?
+  status         ReturnStatus @default(REQUESTED)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  courier        Courier      @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@map("courier_returns")
+}

@@ -1,0 +1,52 @@
+model Notification {
+  id             Int                  @id @default(autoincrement())
+  organizationId Int                  // Tenant isolation
+  userId         Int
+  type           NotificationType
+  priority       NotificationPriority @default(NORMAL)
+  title          String
+  message        String
+  data           Json?
+  actionUrl      String?
+  actionLabel    String?
+  isRead         Boolean              @default(false)
+  readAt         DateTime?
+  createdAt      DateTime             @default(now())
+  expiresAt      DateTime?
+  
+  // Organization relation
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@index([type])
+  @@index([priority])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id             Int          @id @default(autoincrement())
+  organizationId Int          // Tenant isolation
+  userId         Int
+  endpoint       String       @unique
+  p256dh         String
+  auth           String
+  userAgent      String?
+  deviceId       String?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  lastUsed       DateTime     @default(now())
+  
+  // Organization relation
+  // organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([userId])
+  @@map("push_subscriptions")
+}

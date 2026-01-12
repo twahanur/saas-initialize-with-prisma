@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "Customer Management",
+    "description": "Customer CRUD and listing endpoints"
+  },
+  "item": [
+    {
+      "name": "Customer Management",
+      "item": [
+        {
+          "name": "Create Customer",
+          "method": "POST",
+          "endpoint": "/customers",
+          "description": "Create a new customer record",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}", "Content-Type": "application/json" },
+          "body": {
+            "name": "ACME Corp",
+            "email": "contact@acme.example",
+            "phone": "+8801712345678",
+            "address": "123 Example Street",
+            "notes": "Preferred customer"
+          },
+          "requiredFields": ["name"],
+          "expectedResponse": { "status": 201 }
+        },
+        {
+          "name": "Get All Customers",
+          "method": "GET",
+          "endpoint": "/customers",
+          "description": "Get paginated list of customers with optional filters",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "queryParams": { "page": 1, "limit": 10, "search": "acme" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Get Customer by ID",
+          "method": "GET",
+          "endpoint": "/customers/{{customer_id}}",
+          "description": "Get a customer's details by ID",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Update Customer",
+          "method": "PATCH",
+          "endpoint": "/customers/{{customer_id}}",
+          "description": "Update a customer's data",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}", "Content-Type": "application/json" },
+          "body": { "name": "ACME Corporation Updated", "phone": "+8801712340000" },
+          "optionalFields": ["name", "email", "phone", "address", "notes"],
+          "expectedResponse": { "status": 200 }
+        }
+      ]
+    }
+  ]
+}
+{
+  "info": {
+    "name": "Customers - Optilux CRM Backend API",
+    "description": "Customer endpoints: create, list, retrieve and update customers",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "optilux-crm-customers",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "customers",
+      "item": [
+        {
+          "name": "Create Customer",
+          "method": "POST",
+          "endpoint": "/customers",
+          "auth": "Bearer Token",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {{access_token}}"
+          },
+          "body": {
+            "name": "John Customer",
+            "email": "john.customer@example.com",
+            "phone": "+8801712345678",
+            "gender": "MALE",
+            "customerLevel": "REGULAR",
+            "isMarried": false,
+            "Thana": "Some Thana",
+            "district": "Some District"
+          },
+          "requiredFields": ["name", "email"],
+          "expectedResponse": {
+            "status": 201,
+            "saveVariables": { "customer_id": "response.data.id" }
+          }
+        },
+        {
+          "name": "Get All Customers",
+          "method": "GET",
+          "endpoint": "/customers?page=1&limit=10",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Get Customer by ID",
+          "method": "GET",
+          "endpoint": "/customers/{{customer_id}}",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Update Customer",
+          "method": "PATCH",
+          "endpoint": "/customers/{{customer_id}}",
+          "auth": "Bearer Token",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {{access_token}}"
+          },
+          "body": {
+            "name": "John Customer Updated",
+            "phone": "+8801712345000"
+          },
+          "expectedResponse": { "status": 200 }
+        }
+      ]
+    }
+  ]
+}

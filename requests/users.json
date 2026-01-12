@@ -1,0 +1,18 @@
+{
+  "info": {
+    "name": "User Management",
+    "description": "User CRUD operations (Admin only)"
+  },
+  "item": [
+    {
+      "name": "User Management",
+      "item": [
+        {"name": "Create User (Admin)", "method": "POST", "endpoint": "/users", "description": "Create a new user account (Admin only)", "auth": "Bearer Token (Admin)", "headers": {"Authorization": "Bearer {{access_token}}", "Content-Type": "application/json"}, "body": {"name": "Jane Smith", "email": "jane.smith@example.com", "phone": "+1987654321", "password": "Password123!", "role": "AGENT", "is_active": true}, "requiredFields": ["name", "email", "phone", "password", "role", "is_active"], "roleOptions": ["ADMIN", "AGENT", "CUSTOMER"], "expectedResponse": {"status": 201}},
+        {"name": "Get All Users (Admin)", "method": "GET", "endpoint": "/users", "description": "Get paginated list of users with optional filters (Admin only)", "auth": "Bearer Token (Admin)", "headers": {"Authorization": "Bearer {{access_token}}"}, "queryParams": {"page": 1, "limit": 10, "sort": "desc", "sortBy": "created_at", "role": "CUSTOMER", "is_active": true, "search": "john"}, "filterOptions": {"role": "Filter by user role (ADMIN, AGENT, CUSTOMER)", "is_active": "Filter by active status (true/false)", "search": "Search in name, email, phone"}, "expectedResponse": {"status": 200}},
+        {"name": "Get User by ID (Admin)", "method": "GET", "endpoint": "/users/{{user_id}}", "description": "Get detailed user information by ID (Admin only)", "auth": "Bearer Token (Admin)", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}},
+        {"name": "Update User (Admin)", "method": "PUT", "endpoint": "/users/{{user_id}}", "description": "Update user information (Admin only)", "auth": "Bearer Token (Admin)", "headers": {"Authorization": "Bearer {{access_token}}", "Content-Type": "application/json"}, "body": {"name": "John Doe Updated", "email": "john.doe.updated@example.com", "phone": "+1234567899", "role": "ADMIN", "is_active": true}, "optionalFields": ["name", "email", "phone", "role", "is_active"], "note": "At least one field must be provided", "expectedResponse": {"status": 200}},
+        {"name": "Delete User (Admin)", "method": "DELETE", "endpoint": "/users/{{user_id}}", "description": "Permanently delete user account (Admin only)", "auth": "Bearer Token (Admin)", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}}
+      ]
+    }
+  ]
+}

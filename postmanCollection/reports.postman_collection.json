@@ -1,0 +1,627 @@
+{
+  "info": {
+    "name": "OptiluxBD CRM - Reports API",
+    "description": "Comprehensive reporting API for OptiluxBD CRM system. Generate real-time reports for agents, teams, couriers, products, packages, and geographic performance without database storage.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Agent Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/agent?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "agent"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "agentId",
+              "value": "",
+              "description": "Filter by specific agent ID - Optional",
+              "disabled": true
+            },
+            {
+              "key": "teamLeaderId",
+              "value": "",
+              "description": "Filter by team leader ID (all agents under this leader) - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate agent performance report with metrics like orders, delivery rates, commissions, and customer statistics."
+      },
+      "response": []
+    },
+    {
+      "name": "Agent Performance Report - Specific Agent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/agent?startDate=2025-01-01&endDate=2025-01-31&agentId=123",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "agent"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "agentId",
+              "value": "123",
+              "description": "Specific agent ID"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific agent"
+      },
+      "response": []
+    },
+    {
+      "name": "Agent Performance Report - By Team Leader",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/agent?startDate=2025-01-01&endDate=2025-01-31&teamLeaderId=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "agent"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "teamLeaderId",
+              "value": "5",
+              "description": "Team leader ID - returns all agents under this leader"
+            }
+          ]
+        },
+        "description": "Get performance report for all agents under a specific team leader"
+      },
+      "response": []
+    },
+    {
+      "name": "Team Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/team?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "team"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "teamLeaderId",
+              "value": "",
+              "description": "Filter by specific team leader ID - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate team performance report showing team composition, aggregated metrics, and top performers."
+      },
+      "response": []
+    },
+    {
+      "name": "Team Performance Report - Specific Team",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/team?startDate=2025-01-01&endDate=2025-01-31&teamLeaderId=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "team"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "teamLeaderId",
+              "value": "5",
+              "description": "Specific team leader ID"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific team"
+      },
+      "response": []
+    },
+    {
+      "name": "Courier Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/courier?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "courier"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "courierService",
+              "value": "",
+              "description": "Filter by courier service name (e.g., Steadfast, Pathao) - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate courier performance report with delivery rates, COD amounts, geographic distribution, and return analysis."
+      },
+      "response": []
+    },
+    {
+      "name": "Courier Performance Report - Specific Service",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/courier?startDate=2025-01-01&endDate=2025-01-31&courierService=Steadfast",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "courier"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "courierService",
+              "value": "Steadfast",
+              "description": "Specific courier service name"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific courier service"
+      },
+      "response": []
+    },
+    {
+      "name": "Product Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/product?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "product"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "productId",
+              "value": "",
+              "description": "Filter by specific product ID - Optional",
+              "disabled": true
+            },
+            {
+              "key": "category",
+              "value": "",
+              "description": "Filter by product category - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate product performance report with sales metrics, revenue, delivery rates, and top agents per product."
+      },
+      "response": []
+    },
+    {
+      "name": "Product Performance Report - Specific Product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/product?startDate=2025-01-01&endDate=2025-01-31&productId=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "product"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "productId",
+              "value": "10",
+              "description": "Specific product ID"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific product"
+      },
+      "response": []
+    },
+    {
+      "name": "Product Performance Report - By Category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/product?startDate=2025-01-01&endDate=2025-01-31&category=Electronics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "product"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "category",
+              "value": "Electronics",
+              "description": "Product category"
+            }
+          ]
+        },
+        "description": "Get performance report for products in a specific category"
+      },
+      "response": []
+    },
+    {
+      "name": "Package Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/package?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "package"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "packageId",
+              "value": "",
+              "description": "Filter by specific package ID - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate package performance report with sales metrics, revenue, and customer statistics."
+      },
+      "response": []
+    },
+    {
+      "name": "Package Performance Report - Specific Package",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/package?startDate=2025-01-01&endDate=2025-01-31&packageId=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "package"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "packageId",
+              "value": "5",
+              "description": "Specific package ID"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific package"
+      },
+      "response": []
+    },
+    {
+      "name": "Geographic Performance Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/geographic?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "geographic"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "division",
+              "value": "",
+              "description": "Filter by division (e.g., Dhaka, Chittagong) - Optional",
+              "disabled": true
+            },
+            {
+              "key": "city",
+              "value": "",
+              "description": "Filter by city - Optional",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Generate geographic performance report showing sales distribution by location with delivery rates and top couriers per area."
+      },
+      "response": []
+    },
+    {
+      "name": "Geographic Performance Report - By Division",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/geographic?startDate=2025-01-01&endDate=2025-01-31&division=Dhaka",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "geographic"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "division",
+              "value": "Dhaka",
+              "description": "Specific division"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific division"
+      },
+      "response": []
+    },
+    {
+      "name": "Geographic Performance Report - By City",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/geographic?startDate=2025-01-01&endDate=2025-01-31&division=Dhaka&city=Dhaka",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "geographic"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31"
+            },
+            {
+              "key": "division",
+              "value": "Dhaka"
+            },
+            {
+              "key": "city",
+              "value": "Dhaka",
+              "description": "Specific city"
+            }
+          ]
+        },
+        "description": "Get performance report for a specific city"
+      },
+      "response": []
+    },
+    {
+      "name": "Daily Summary Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/daily?date=2025-01-15",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "daily"],
+          "query": [
+            {
+              "key": "date",
+              "value": "2025-01-15",
+              "description": "Specific date (YYYY-MM-DD) - Required"
+            }
+          ]
+        },
+        "description": "Generate daily summary report with complete snapshot of all activities, orders, revenue, and top performers for a specific date."
+      },
+      "response": []
+    },
+    {
+      "name": "Daily Summary Report - Today",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/daily?date={{$isoTimestamp}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "daily"],
+          "query": [
+            {
+              "key": "date",
+              "value": "{{$isoTimestamp}}",
+              "description": "Today's date (auto-generated)"
+            }
+          ]
+        },
+        "description": "Get today's daily summary report"
+      },
+      "response": []
+    },
+    {
+      "name": "Overview Report (Combined)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/overview?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "overview"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "Start date (YYYY-MM-DD) - Required"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "End date (YYYY-MM-DD) - Required"
+            }
+          ]
+        },
+        "description": "Generate comprehensive overview report combining all report types with top performers and summaries. Perfect for dashboard displays."
+      },
+      "response": []
+    },
+    {
+      "name": "Overview Report - This Month",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/overview?startDate=2025-01-01&endDate=2025-01-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "overview"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-01",
+              "description": "First day of current month"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-31",
+              "description": "Last day of current month"
+            }
+          ]
+        },
+        "description": "Get overview report for the current month"
+      },
+      "response": []
+    },
+    {
+      "name": "Overview Report - Last 7 Days",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/overview?startDate=2025-01-15&endDate=2025-01-22",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reports", "overview"],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "2025-01-15",
+              "description": "7 days ago"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-01-22",
+              "description": "Today"
+            }
+          ]
+        },
+        "description": "Get overview report for the last 7 days"
+      },
+      "response": []
+    }
+  ]
+}

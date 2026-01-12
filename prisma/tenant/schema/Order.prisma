@@ -1,0 +1,37 @@
+model Order {
+  id                        Int          @id @default(autoincrement())
+  organizationId            Int          // Tenant isolation
+  agentId                   Int
+  customerId                Int
+  productId                 Int?
+  packageId                 Int?
+  quantity                  Int          @default(1)
+  totalAmount               Decimal      @db.Decimal(10, 2)
+  commissionRate            Decimal      @db.Decimal(5, 2)
+  commission                Decimal      @db.Decimal(10, 2)
+  orderDate                 DateTime     @default(now())
+  batchId                   Int?
+  addressId                 Int?
+  shipping_address_tag      String?
+  shipping_address_street     String?
+  shipping_address_thana      String?
+  shipping_address_city       String?
+  shipping_address_post       String?
+  shipping_address_division   String?
+  shipping_address_geo_lat   Float?
+  shipping_address_geo_lng   Float?
+  
+  // Organization relation
+  // organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  address                 Address?     @relation(fields: [addressId], references: [id])
+  agent    User      @relation(fields: [agentId], references: [id])
+  customer Customer  @relation(fields: [customerId], references: [id])
+  product  Product?  @relation(fields: [productId], references: [id])
+  package  Package?  @relation(fields: [packageId], references: [id])
+  batch    LeaderBatch? @relation("OrderBatch", fields: [batchId], references: [id])
+  courier  Courier?
+  pathaoCourier PathaoCourier?
+
+  @@index([orderDate])
+}

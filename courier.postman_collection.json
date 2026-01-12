@@ -1,0 +1,314 @@
+{
+  "info": {
+    "name": "Courier Service API",
+    "description": "Comprehensive courier management with Steadfast API integration for OptiluxBD CRM",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Local Courier Management",
+      "item": [
+        {
+          "name": "Create Courier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"recipientName\": \"John Doe\",\n  \"recipientPhone\": \"+8801234567890\",\n  \"recipientAddress\": \"123 Main St, Dhaka\",\n  \"codAmount\": 1500.00,\n  \"deliveryCharge\": 60.00,\n  \"note\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers"]
+            }
+          }
+        },
+        {
+          "name": "Create Courier with Steadfast (Manual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"recipientName\": \"John Doe\",\n  \"recipientPhone\": \"+8801234567890\",\n  \"recipientAddress\": \"123 Main St, Dhaka\",\n  \"codAmount\": 1500.00,\n  \"deliveryCharge\": 60.00,\n  \"note\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/with-steadfast",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "with-steadfast"]
+            }
+          }
+        },
+        {
+          "name": "Create Courier from Order (Auto-fetch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"codAmount\": 1500.00,\n  \"deliveryCharge\": 60.00,\n  \"note\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/from-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "from-order"]
+            }
+          }
+        },
+        {
+          "name": "Get All Couriers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers?status=PENDING&search=John&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "search",
+                  "value": "John"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Courier by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Courier Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\",\n  \"consignmentId\": \"SF123456\",\n  \"trackingCode\": \"TRK789012\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Steadfast API Integration",
+      "item": [
+        {
+          "name": "Create Steadfast Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice\": \"INV-1234567890-1\",\n  \"recipient_name\": \"John Doe\",\n  \"recipient_phone\": \"+8801234567890\",\n  \"recipient_address\": \"123 Main St, Dhaka\",\n  \"cod_amount\": 1500,\n  \"note\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/create-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "create-order"]
+            }
+          }
+        },
+        {
+          "name": "Bulk Create Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": [\n    {\n      \"invoice\": \"INV-1234567890-1\",\n      \"recipient_name\": \"John Doe\",\n      \"recipient_phone\": \"+8801234567890\",\n      \"recipient_address\": \"123 Main St, Dhaka\",\n      \"cod_amount\": 1500\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/bulk-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "bulk-order"]
+            }
+          }
+        },
+        {
+          "name": "Check Status by Invoice",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/status/invoice/INV-1234567890-1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "status", "invoice", "INV-1234567890-1"]
+            }
+          }
+        },
+        {
+          "name": "Check Status by Consignment ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/status/consignment/SF123456",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "status", "consignment", "SF123456"]
+            }
+          }
+        },
+        {
+          "name": "Check Status by Tracking Code",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/status/tracking/TRK789012",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "status", "tracking", "TRK789012"]
+            }
+          }
+        },
+        {
+          "name": "Get Current Balance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "balance"]
+            }
+          }
+        },
+        {
+          "name": "Create Return Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consignment_id\": 123456,\n  \"reason\": \"Customer refused delivery\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/return-request",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "return-request"]
+            }
+          }
+        },
+        {
+          "name": "Get Return Request",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/return-request/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "return-request", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get All Return Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/couriers/steadfast/return-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "couriers", "steadfast", "return-requests"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order Integration",
+      "item": [
+        {
+          "name": "Create Order with Courier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"productId\": 1,\n  \"quantity\": 2,\n  \"courier\": {\n    \"recipientName\": \"John Doe\",\n    \"recipientPhone\": \"+8801234567890\",\n    \"recipientAddress\": \"123 Main St, Dhaka\",\n    \"codAmount\": 1500.00,\n    \"deliveryCharge\": 60.00,\n    \"note\": \"Handle with care\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/with-courier",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders", "with-courier"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "your_jwt_token_here",
+      "type": "string"
+    }
+  ]
+}

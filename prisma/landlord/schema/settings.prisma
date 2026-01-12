@@ -1,0 +1,37 @@
+// Global System Settings for Landlord
+// Stores white-label configuration
+
+model GlobalSettings {
+  id              Int      @id @default(autoincrement())
+  
+  // Branding
+  siteName        String   @default("Optilux CRM")
+  siteDescription String?
+  
+  // Logos
+  logoUrl         String?  // Main dashboard logo
+  logoPublicId    String?  // Cloudinary ID
+  faviconUrl      String?
+  faviconPublicId String?
+  
+  // Theme & Colors
+  primaryColor    String?  @default("#3b82f6")
+  secondaryColor  String?  @default("#1e40af")
+  accentColor     String?
+  backgroundColor String?  @default("#f3f4f6")
+  sidebarColor    String?  @default("#ffffff")
+  
+  // Configuration
+  fontFamily      String?  @default("Inter")
+  metaDescription String?
+  
+  // Support Links
+  supportEmail    String?
+  supportPhone    String?
+  privacyPolicyUrl String?
+  termsUrl        String?
+
+  updatedAt       DateTime @updatedAt
+  
+  @@map("global_settings")
+}

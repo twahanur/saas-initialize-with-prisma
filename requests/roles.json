@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "Role Management",
+    "description": "Requests for creating/listing roles and assigning roles to users"
+  },
+  "item": [
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "method": "GET",
+          "endpoint": "/roles",
+          "description": "Requires admin - returns all roles with permissions",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}" },
+          "expectedResponse": { "status": 200 }
+        },
+        {
+          "name": "Create Role",
+          "method": "POST",
+          "endpoint": "/roles",
+          "description": "Create role with permissions. Body example below",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}", "Content-Type": "application/json" },
+          "body": {
+            "name": "AGENT",
+            "description": "Agent role",
+            "permissions": ["customer.read", "customer.create"]
+          },
+          "expectedResponse": { "status": 201 }
+        },
+        {
+          "name": "Assign Role to User",
+          "method": "POST",
+          "endpoint": "/roles/{{role_id}}/assign",
+          "description": "Assign role to a user by userId. Body: { userId: '<id>' }",
+          "auth": "Bearer Token",
+          "headers": { "Authorization": "Bearer {{access_token}}", "Content-Type": "application/json" },
+          "body": { "userId": "{{user_id}}" },
+          "expectedResponse": { "status": 200 }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+model Address {
+  id             Int           @id @default(autoincrement())
+  user_id        Int?
+  customer_id    Int?
+  city           String?
+  zone_id        Int?
+  geo_lat        Float?
+  geo_lng        Float?
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+  division       String?
+  post           String?
+  street         String?
+  thana          String?
+  
+  customer       Customer?     @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  user           User?         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  orders         Order[]
+
+  @@index([user_id])
+  @@index([customer_id])
+  @@index([city])
+  @@index([post])
+}

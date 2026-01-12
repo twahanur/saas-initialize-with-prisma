@@ -1,0 +1,18 @@
+{
+  "info": {
+    "name": "Address Management",
+    "description": "Address CRUD operations for users"
+  },
+  "item": [
+    {
+      "name": "Address Management",
+      "item": [
+        {"name": "Create Address", "method": "POST", "endpoint": "/addresses", "description": "Create a new address for user", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}", "Content-Type": "application/json"}, "body": {"name": "Home Address", "user_id": 1, "line1": "123 Main Street", "line2": "Apartment 4B", "city": "Dhaka", "postcode": "1216", "zone_id": 1, "geo_lat": 23.8103, "geo_lng": 90.4125}, "requiredFields": ["name", "line1", "city", "postcode"], "optionalFields": ["user_id", "line2", "zone_id", "geo_lat", "geo_lng"], "expectedResponse": {"status": 201, "saveVariables": {"address_id": "response.data.id"}}},
+        {"name": "Get Addresses", "method": "GET", "endpoint": "/addresses", "description": "Get paginated list of user addresses", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "queryParams": {"page": 1, "limit": 10, "sort": "desc", "sortBy": "created_at"}, "expectedResponse": {"status": 200}},
+        {"name": "Get Address by ID", "method": "GET", "endpoint": "/addresses/{{address_id}}", "description": "Get specific address details by ID", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}},
+        {"name": "Update Address", "method": "PUT", "endpoint": "/addresses/{{address_id}}", "description": "Update address information", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}", "Content-Type": "application/json"}, "body": {"name": "Updated Home Address", "line1": "456 Updated Street", "city": "Dhaka", "postcode": "1217"}, "optionalFields": ["name", "line1", "line2", "city", "postcode", "zone_id", "geo_lat", "geo_lng"], "note": "At least one field must be provided", "expectedResponse": {"status": 200}},
+        {"name": "Delete Address", "method": "DELETE", "endpoint": "/addresses/{{address_id}}", "description": "Delete address by ID", "auth": "Bearer Token", "headers": {"Authorization": "Bearer {{access_token}}"}, "expectedResponse": {"status": 200}}
+      ]
+    }
+  ]
+}

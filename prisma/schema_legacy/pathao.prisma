@@ -1,0 +1,37 @@
+model PathaoCourier {
+  id                Int      @id @default(autoincrement())
+  orderId           Int      @unique
+  consignmentId     String?  @unique
+  merchantOrderId   String?
+  storeId           Int?
+  recipientName     String
+  recipientPhone    String
+  recipientAddress  String
+  deliveryType      Int      @default(48) // 48 for Normal, 12 for On Demand
+  itemType          Int      @default(2)  // 1 for Document, 2 for Parcel
+  itemQuantity      Int      @default(1)
+  itemWeight        Float    @default(0.5)
+  itemDescription   String?
+  amountToCollect   Decimal  @db.Decimal(10,2)
+  specialInstruction String?
+  status            PathaoStatus @default(PENDING)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("pathao_couriers")
+}
+
+model PathaoToken {
+  id           Int      @id @default(autoincrement())
+  accessToken  String   @db.Text
+  refreshToken String?  @db.Text
+  tokenType    String   @default("Bearer")
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("pathao_tokens")
+}
